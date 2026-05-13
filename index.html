@@ -239,6 +239,15 @@
                 <div class="input-hint">Default: 80:1 - For example, 80 means 80 input tokens for every 1 output token</div>
             </div>
 
+            <div class="form-group">
+                <label for="cacheDuration">Cache Write Duration</label>
+                <select id="cacheDuration" required>
+                    <option value="5m">5 minutes (short sessions)</option>
+                    <option value="1h" selected>1 hour (default - longer sessions)</option>
+                </select>
+                <div class="input-hint">Default: 1h - Choose based on your session duration</div>
+            </div>
+
             <button type="submit">Calculate Cost</button>
         </form>
 
@@ -294,19 +303,19 @@
     <script>
         // Model pricing data (per MTok)
         const MODEL_PRICING = {
-            'Opus 4.7': { base_input: 5.00, cache_write_1h: 10.00, cache_hit: 0.50, output: 25.00 },
-            'Opus 4.6': { base_input: 5.00, cache_write_1h: 10.00, cache_hit: 0.50, output: 25.00 },
-            'Opus 4.5': { base_input: 5.00, cache_write_1h: 10.00, cache_hit: 0.50, output: 25.00 },
-            'Opus 4.1': { base_input: 15.00, cache_write_1h: 30.00, cache_hit: 1.50, output: 75.00 },
-            'Opus 4': { base_input: 15.00, cache_write_1h: 30.00, cache_hit: 1.50, output: 75.00 },
-            'Sonnet 4.6': { base_input: 3.00, cache_write_1h: 6.00, cache_hit: 0.30, output: 15.00 },
-            'Sonnet 4.5': { base_input: 3.00, cache_write_1h: 6.00, cache_hit: 0.30, output: 15.00 },
-            'Sonnet 4': { base_input: 3.00, cache_write_1h: 6.00, cache_hit: 0.30, output: 15.00 },
-            'Sonnet 3.7 (deprecated)': { base_input: 3.00, cache_write_1h: 6.00, cache_hit: 0.30, output: 15.00 },
-            'Haiku 4.5': { base_input: 1.00, cache_write_1h: 2.00, cache_hit: 0.10, output: 5.00 },
-            'Haiku 3.5': { base_input: 0.80, cache_write_1h: 1.60, cache_hit: 0.08, output: 4.00 },
-            'Opus 3 (deprecated)': { base_input: 15.00, cache_write_1h: 30.00, cache_hit: 1.50, output: 75.00 },
-            'Haiku 3': { base_input: 0.25, cache_write_1h: 0.50, cache_hit: 0.03, output: 1.25 }
+            'Opus 4.7': { base_input: 5.00, cache_write_5m: 6.25, cache_write_1h: 10.00, cache_hit: 0.50, output: 25.00 },
+            'Opus 4.6': { base_input: 5.00, cache_write_5m: 6.25, cache_write_1h: 10.00, cache_hit: 0.50, output: 25.00 },
+            'Opus 4.5': { base_input: 5.00, cache_write_5m: 6.25, cache_write_1h: 10.00, cache_hit: 0.50, output: 25.00 },
+            'Opus 4.1': { base_input: 15.00, cache_write_5m: 18.75, cache_write_1h: 30.00, cache_hit: 1.50, output: 75.00 },
+            'Opus 4': { base_input: 15.00, cache_write_5m: 18.75, cache_write_1h: 30.00, cache_hit: 1.50, output: 75.00 },
+            'Sonnet 4.6': { base_input: 3.00, cache_write_5m: 3.75, cache_write_1h: 6.00, cache_hit: 0.30, output: 15.00 },
+            'Sonnet 4.5': { base_input: 3.00, cache_write_5m: 3.75, cache_write_1h: 6.00, cache_hit: 0.30, output: 15.00 },
+            'Sonnet 4': { base_input: 3.00, cache_write_5m: 3.75, cache_write_1h: 6.00, cache_hit: 0.30, output: 15.00 },
+            'Sonnet 3.7 (deprecated)': { base_input: 3.00, cache_write_5m: 3.75, cache_write_1h: 6.00, cache_hit: 0.30, output: 15.00 },
+            'Haiku 4.5': { base_input: 1.00, cache_write_5m: 1.25, cache_write_1h: 2.00, cache_hit: 0.10, output: 5.00 },
+            'Haiku 3.5': { base_input: 0.80, cache_write_5m: 1.00, cache_write_1h: 1.60, cache_hit: 0.08, output: 4.00 },
+            'Opus 3 (deprecated)': { base_input: 15.00, cache_write_5m: 18.75, cache_write_1h: 30.00, cache_hit: 1.50, output: 75.00 },
+            'Haiku 3': { base_input: 0.25, cache_write_5m: 0.30, cache_write_1h: 0.50, cache_hit: 0.03, output: 1.25 }
         };
 
         const TOTAL_TOKENS = 1000000;
@@ -319,7 +328,7 @@
             return '$' + num.toFixed(4);
         }
 
-        function calculateCost(totalTokens, inputOutputRatio, cacheHitRate, pricing) {
+        function calculateCost(totalTokens, inputOutputRatio, cacheHitRate, pricing, cacheDuration = '1h') {
             // Calculate output and input tokens
             const outputTokens = totalTokens / (inputOutputRatio + 1);
             const inputTokens = totalTokens - outputTokens;
@@ -328,10 +337,14 @@
             const cacheHits = inputTokens * cacheHitRate;
             const cacheWrites = inputTokens * (1 - cacheHitRate);
 
+            // Select cache write price based on duration
+            const cacheWritePriceKey = `cache_write_${cacheDuration}`;
+            const cacheWritePrice = pricing[cacheWritePriceKey];
+
             // Calculate costs (convert to millions for MTok pricing)
             const outputCost = (outputTokens / 1000000) * pricing.output;
             const cacheHitCost = (cacheHits / 1000000) * pricing.cache_hit;
-            const cacheWriteCost = (cacheWrites / 1000000) * pricing.cache_write_1h;
+            const cacheWriteCost = (cacheWrites / 1000000) * cacheWritePrice;
             const totalCost = outputCost + cacheHitCost + cacheWriteCost;
 
             return {
@@ -352,9 +365,10 @@
             const model = document.getElementById('model').value;
             const cacheHitRate = parseFloat(document.getElementById('cacheHitRate').value) / 100;
             const inputOutputRatio = parseInt(document.getElementById('inputOutputRatio').value);
+            const cacheDuration = document.getElementById('cacheDuration').value;
 
             const pricing = MODEL_PRICING[model];
-            const result = calculateCost(TOTAL_TOKENS, inputOutputRatio, cacheHitRate, pricing);
+            const result = calculateCost(TOTAL_TOKENS, inputOutputRatio, cacheHitRate, pricing, cacheDuration);
 
             // Update result display
             document.getElementById('outputTokens').textContent = formatNumber(result.outputTokens);

@@ -12,78 +12,91 @@ import sys
 MODEL_PRICING = {
     'Opus 4.7': {
         'base_input': 5.00,
+        'cache_write_5m': 6.25,
         'cache_write_1h': 10.00,
         'cache_hit': 0.50,
         'output': 25.00
     },
     'Opus 4.6': {
         'base_input': 5.00,
+        'cache_write_5m': 6.25,
         'cache_write_1h': 10.00,
         'cache_hit': 0.50,
         'output': 25.00
     },
     'Opus 4.5': {
         'base_input': 5.00,
+        'cache_write_5m': 6.25,
         'cache_write_1h': 10.00,
         'cache_hit': 0.50,
         'output': 25.00
     },
     'Opus 4.1': {
         'base_input': 15.00,
+        'cache_write_5m': 18.75,
         'cache_write_1h': 30.00,
         'cache_hit': 1.50,
         'output': 75.00
     },
     'Opus 4': {
         'base_input': 15.00,
+        'cache_write_5m': 18.75,
         'cache_write_1h': 30.00,
         'cache_hit': 1.50,
         'output': 75.00
     },
     'Sonnet 4.6': {
         'base_input': 3.00,
+        'cache_write_5m': 3.75,
         'cache_write_1h': 6.00,
         'cache_hit': 0.30,
         'output': 15.00
     },
     'Sonnet 4.5': {
         'base_input': 3.00,
+        'cache_write_5m': 3.75,
         'cache_write_1h': 6.00,
         'cache_hit': 0.30,
         'output': 15.00
     },
     'Sonnet 4': {
         'base_input': 3.00,
+        'cache_write_5m': 3.75,
         'cache_write_1h': 6.00,
         'cache_hit': 0.30,
         'output': 15.00
     },
     'Sonnet 3.7 (deprecated)': {
         'base_input': 3.00,
+        'cache_write_5m': 3.75,
         'cache_write_1h': 6.00,
         'cache_hit': 0.30,
         'output': 15.00
     },
     'Haiku 4.5': {
         'base_input': 1.00,
+        'cache_write_5m': 1.25,
         'cache_write_1h': 2.00,
         'cache_hit': 0.10,
         'output': 5.00
     },
     'Haiku 3.5': {
         'base_input': 0.80,
+        'cache_write_5m': 1.00,
         'cache_write_1h': 1.60,
         'cache_hit': 0.08,
         'output': 4.00
     },
     'Opus 3 (deprecated)': {
         'base_input': 15.00,
+        'cache_write_5m': 18.75,
         'cache_write_1h': 30.00,
         'cache_hit': 1.50,
         'output': 75.00
     },
     'Haiku 3': {
         'base_input': 0.25,
+        'cache_write_5m': 0.30,
         'cache_write_1h': 0.50,
         'cache_hit': 0.03,
         'output': 1.25
@@ -98,7 +111,7 @@ CACHE_HIT_RATES = [0.15, 0.35, 0.55, 0.75, 0.95]
 INPUT_OUTPUT_RATIOS = [10, 50, 80, 100, 200, 300]
 
 
-def calculate_cost(total_tokens, input_output_ratio, cache_hit_rate, pricing):
+def calculate_cost(total_tokens, input_output_ratio, cache_hit_rate, pricing, cache_duration='1h'):
     """
     Calculate the cost for a given scenario.
     
@@ -107,6 +120,7 @@ def calculate_cost(total_tokens, input_output_ratio, cache_hit_rate, pricing):
         input_output_ratio: Ratio of input to output tokens (e.g., 100 means 100:1)
         cache_hit_rate: Percentage of input tokens that are cache hits (0.0 to 1.0)
         pricing: Dictionary with pricing information for the model
+        cache_duration: Cache write duration ('5m' or '1h', default '1h')
     
     Returns:
         Dictionary with breakdown of costs
@@ -120,10 +134,14 @@ def calculate_cost(total_tokens, input_output_ratio, cache_hit_rate, pricing):
     cache_hits = input_tokens * cache_hit_rate
     cache_writes = input_tokens * (1 - cache_hit_rate)
     
+    # Select cache write price based on duration
+    cache_write_price_key = f'cache_write_{cache_duration}'
+    cache_write_price = pricing[cache_write_price_key]
+    
     # Calculate costs (convert tokens to millions for MTok pricing)
     output_cost = (output_tokens / 1_000_000) * pricing['output']
     cache_hit_cost = (cache_hits / 1_000_000) * pricing['cache_hit']
-    cache_write_cost = (cache_writes / 1_000_000) * pricing['cache_write_1h']
+    cache_write_cost = (cache_writes / 1_000_000) * cache_write_price
     
     total_cost = output_cost + cache_hit_cost + cache_write_cost
     
@@ -135,12 +153,14 @@ def calculate_cost(total_tokens, input_output_ratio, cache_hit_rate, pricing):
         'output_cost': round(output_cost, 4),
         'cache_hit_cost': round(cache_hit_cost, 4),
         'cache_write_cost': round(cache_write_cost, 4),
-        'total_cost': round(total_cost, 4)
+        'total_cost': round(total_cost, 4),
+        'cache_duration': cache_duration,
+        'cache_write_price': cache_write_price
     }
 
 
 def get_user_input():
-    """Get user input for model, cache hit rate, and input/output ratio."""
+    """Get user input for model, cache hit rate, input/output ratio, and cache duration."""
     print("\n" + "=" * 80)
     print("🤖 Claude API Cost Calculator - Interactive Mode")
     print("=" * 80)
@@ -202,13 +222,24 @@ def get_user_input():
             print("⚠️  Invalid input. Using default: 80:1")
             input_output_ratio = 80
     
-    return selected_model, cache_hit_rate, input_output_ratio
+    # Get cache duration
+    print("\n" + "-" * 80)
+    duration_input = input("Enter cache write duration (5m or 1h) or press Enter for default [1h]: ").strip().lower()
+    if duration_input == "":
+        cache_duration = "1h"
+    elif duration_input in ["5m", "1h"]:
+        cache_duration = duration_input
+    else:
+        print("⚠️  Invalid input. Using default: 1h")
+        cache_duration = "1h"
+    
+    return selected_model, cache_hit_rate, input_output_ratio, cache_duration
 
 
-def display_single_calculation(model_name, cache_hit_rate, input_output_ratio):
+def display_single_calculation(model_name, cache_hit_rate, input_output_ratio, cache_duration='1h'):
     """Display calculation for a single scenario."""
     pricing = MODEL_PRICING[model_name]
-    calc = calculate_cost(TOTAL_TOKENS, input_output_ratio, cache_hit_rate, pricing)
+    calc = calculate_cost(TOTAL_TOKENS, input_output_ratio, cache_hit_rate, pricing, cache_duration)
     
     print("\n" + "=" * 80)
     print("💰 COST CALCULATION RESULT")
@@ -218,11 +249,14 @@ def display_single_calculation(model_name, cache_hit_rate, input_output_ratio):
     print(f"   Total Tokens: {TOTAL_TOKENS:,}")
     print(f"   Input:Output Ratio: {input_output_ratio}:1")
     print(f"   Cache Hit Rate: {int(cache_hit_rate * 100)}%")
+    print(f"   Cache Duration: {cache_duration}")
     
     print(f"\n💵 Pricing (per MTok):")
     print(f"   Output: ${pricing['output']:.2f}")
     print(f"   Cache Hit: ${pricing['cache_hit']:.2f}")
+    print(f"   Cache Write (5m): ${pricing['cache_write_5m']:.2f}")
     print(f"   Cache Write (1h): ${pricing['cache_write_1h']:.2f}")
+    print(f"   → Using: ${calc['cache_write_price']:.2f} ({cache_duration})")
     
     print(f"\n📈 Token Distribution:")
     print(f"   Output Tokens: {calc['output_tokens']:,}")
@@ -239,14 +273,14 @@ def display_single_calculation(model_name, cache_hit_rate, input_output_ratio):
     print("=" * 80)
 
 
-def generate_cost_table(model_name):
+def generate_cost_table(model_name, cache_duration='1h'):
     """Generate a comprehensive cost table for all scenarios."""
     pricing = MODEL_PRICING[model_name]
     results = []
     
     for ratio in INPUT_OUTPUT_RATIOS:
         for hit_rate in CACHE_HIT_RATES:
-            calc = calculate_cost(TOTAL_TOKENS, ratio, hit_rate, pricing)
+            calc = calculate_cost(TOTAL_TOKENS, ratio, hit_rate, pricing, cache_duration)
             results.append({
                 'Input:Output Ratio': f'{ratio}:1',
                 'Cache Hit Rate': f'{int(hit_rate * 100)}%',
@@ -263,7 +297,7 @@ def generate_cost_table(model_name):
     return pd.DataFrame(results)
 
 
-def generate_summary_table(model_name):
+def generate_summary_table(model_name, cache_duration='1h'):
     """Generate a summary table showing only total costs."""
     pricing = MODEL_PRICING[model_name]
     results = []
@@ -271,14 +305,14 @@ def generate_summary_table(model_name):
     for ratio in INPUT_OUTPUT_RATIOS:
         row = {'Input:Output Ratio': f'{ratio}:1'}
         for hit_rate in CACHE_HIT_RATES:
-            calc = calculate_cost(TOTAL_TOKENS, ratio, hit_rate, pricing)
+            calc = calculate_cost(TOTAL_TOKENS, ratio, hit_rate, pricing, cache_duration)
             row[f'{int(hit_rate * 100)}% Hit'] = f'${calc["total_cost"]:.4f}'
         results.append(row)
     
     return pd.DataFrame(results)
 
 
-def batch_mode(model_name="Sonnet 4"):
+def batch_mode(model_name="Sonnet 4", cache_duration='1h'):
     """Run batch mode with all scenarios."""
     pricing = MODEL_PRICING[model_name]
     
@@ -289,19 +323,21 @@ def batch_mode(model_name="Sonnet 4"):
     print(f"\nPricing (per MTok):")
     print(f"  - Output: ${pricing['output']:.2f}")
     print(f"  - Cache Hit: ${pricing['cache_hit']:.2f}")
+    print(f"  - Cache Write (5m): ${pricing['cache_write_5m']:.2f}")
     print(f"  - Cache Write (1h): ${pricing['cache_write_1h']:.2f}")
+    print(f"  → Using: {cache_duration}")
     print("\n" + "=" * 80)
     
     # Generate and display summary table
     print("\n📊 SUMMARY TABLE - Total Cost by Scenario")
     print("=" * 80)
-    summary_df = generate_summary_table(model_name)
+    summary_df = generate_summary_table(model_name, cache_duration)
     print(summary_df.to_string(index=False))
     
     # Generate and display detailed table
     print("\n\n📋 DETAILED BREAKDOWN")
     print("=" * 80)
-    detailed_df = generate_cost_table(model_name)
+    detailed_df = generate_cost_table(model_name, cache_duration)
     print(detailed_df.to_string(index=False))
     
     # Save to CSV files
@@ -322,7 +358,7 @@ def batch_mode(model_name="Sonnet 4"):
     costs = []
     for ratio in INPUT_OUTPUT_RATIOS:
         for hit_rate in CACHE_HIT_RATES:
-            calc = calculate_cost(TOTAL_TOKENS, ratio, hit_rate, pricing)
+            calc = calculate_cost(TOTAL_TOKENS, ratio, hit_rate, pricing, cache_duration)
             costs.append((ratio, hit_rate, calc['total_cost']))
     
     costs.sort(key=lambda x: x[2])
@@ -347,21 +383,22 @@ def main():
     # Check if running in batch mode
     if len(sys.argv) > 1 and sys.argv[1] == '--batch':
         model = sys.argv[2] if len(sys.argv) > 2 else "Sonnet 4"
+        cache_duration = sys.argv[3] if len(sys.argv) > 3 and sys.argv[3] in ['5m', '1h'] else '1h'
         if model not in MODEL_PRICING:
             print(f"⚠️  Unknown model: {model}. Using Sonnet 4")
             model = "Sonnet 4"
-        batch_mode(model)
+        batch_mode(model, cache_duration)
     else:
         # Interactive mode
-        model_name, cache_hit_rate, input_output_ratio = get_user_input()
-        display_single_calculation(model_name, cache_hit_rate, input_output_ratio)
+        model_name, cache_hit_rate, input_output_ratio, cache_duration = get_user_input()
+        display_single_calculation(model_name, cache_hit_rate, input_output_ratio, cache_duration)
         
         # Ask if user wants to run batch mode
         print("\n" + "-" * 80)
         batch_input = input("\nWould you like to see all scenarios for this model? (y/n): ").strip().lower()
         if batch_input == 'y':
             print("\n")
-            batch_mode(model_name)
+            batch_mode(model_name, cache_duration)
 
 
 if __name__ == "__main__":
