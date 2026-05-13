@@ -17,9 +17,9 @@ The calculator will open in your browser. No installation, no dependencies neede
 
 ### Option 2: Command-Line Version
 
-**First, install pandas (one-time setup):**
+**First, install required libraries (one-time setup):**
 ```bash
-pip3 install pandas
+pip3 install pandas numpy matplotlib
 ```
 
 **Then run the calculator:**
@@ -29,6 +29,9 @@ python3 cost_calculator.py
 
 # Batch mode (generates all scenarios)
 python3 cost_calculator.py --batch
+
+# Generate threshold analysis plot
+python3 cost_calculator.py --plot "Sonnet 4" 1h 1.25
 ```
 
 ---
@@ -38,8 +41,9 @@ python3 cost_calculator.py --batch
 - 🌐 **Web Version**: Simple browser-based calculator with a clean UI
 - 💻 **Command-Line Version**: Python script for terminal use with batch mode
 - 📊 **Multiple Models**: Support for all Claude models (Opus, Sonnet, Haiku)
-- ⚙️ **Customizable Parameters**: Adjust cache hit rate and input/output ratio
+- ⚙️ **Customizable Parameters**: Adjust cache hit rate, input/output ratio, and cache duration (5m/1h)
 - 📈 **Detailed Breakdown**: See token distribution and cost breakdown
+- 📉 **Threshold Analysis Plot**: Visual heatmap showing cost across different parameters with customizable threshold line
 
 ## Quick Start
 
@@ -49,7 +53,8 @@ python3 cost_calculator.py --batch
 2. Select your model (default: Sonnet 4)
 3. Enter cache hit rate (default: 75%)
 4. Enter input:output ratio (default: 80:1)
-5. Click "Calculate Cost"
+5. Select cache duration (default: 1h)
+6. Click "Calculate Cost"
 
 **Or simply open it directly:**
 ```bash
@@ -70,6 +75,7 @@ Follow the prompts to:
 - Select a model (or press Enter for Sonnet 4)
 - Enter cache hit rate (or press Enter for 75%)
 - Enter input:output ratio (or press Enter for 80:1)
+- Select cache duration (or press Enter for 1h)
 
 #### Batch Mode (All Scenarios)
 
@@ -79,16 +85,38 @@ Generate comprehensive tables for all cache hit rates and input/output ratios:
 python3 cost_calculator.py --batch
 ```
 
-Or specify a model:
+Or specify a model and cache duration:
 
 ```bash
-python3 cost_calculator.py --batch "Haiku 4.5"
+python3 cost_calculator.py --batch "Haiku 4.5" 5m
 ```
 
 This will:
 - Display summary and detailed cost tables
 - Save results to `cost_summary.csv` and `cost_detailed.csv`
 - Show key insights (cheapest/most expensive scenarios)
+
+#### Plot Mode (Threshold Analysis)
+
+Generate a visual heatmap showing cost across different cache hit rates and input/output ratios:
+
+```bash
+# Default: Sonnet 4, 1h cache, $1.25 threshold
+python3 cost_calculator.py --plot
+
+# Custom model and threshold
+python3 cost_calculator.py --plot "Sonnet 4" 1h 1.25
+
+# With 5m cache duration
+python3 cost_calculator.py --plot "Haiku 4.5" 5m 0.50
+```
+
+The plot shows:
+- **X-axis**: Cache hit rate (50% to 100%)
+- **Y-axis**: Input:Output ratio (0 to 350)
+- **Color**: Cost (green = low, yellow = medium, red = high)
+- **Red contour line**: Your specified cost threshold (default $1.25)
+- Saved as PNG file: `threshold_analysis_[model]_[duration].png`
 
 ## Files
 
@@ -109,7 +137,9 @@ This will:
 - **Model**: Claude Sonnet 4
 - **Cache Hit Rate**: 75%
 - **Input:Output Ratio**: 80:1
+- **Cache Duration**: 1 hour
 - **Total Tokens**: 1,000,000
+- **Plot Threshold**: $1.25
 
 ## Understanding the Results
 
@@ -158,7 +188,7 @@ This will:
 
 ### Command-Line Version
 - Python 3.6+
-- pandas library: `pip3 install pandas`
+- Required libraries: `pip3 install pandas numpy matplotlib`
 
 ## License
 

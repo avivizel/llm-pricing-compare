@@ -7,6 +7,9 @@ Supports all Claude models with interactive input
 
 import pandas as pd
 import sys
+import numpy as np
+import matplotlib.pyplot as plt
+from matplotlib.colors import LinearSegmentedColormap
 
 # All Claude Model Pricing (per MTok)
 MODEL_PRICING = {
@@ -378,10 +381,109 @@ def batch_mode(model_name="Sonnet 4", cache_duration='1h'):
     print("=" * 80)
 
 
+def generate_threshold_plot(model_name="Sonnet 4", cache_duration='1h', threshold=1.25):
+    """
+    Generate a threshold analysis plot showing cost as a heatmap.
+    
+    Args:
+        model_name: Name of the Claude model
+        cache_duration: Cache write duration ('5m' or '1h')
+        threshold: Cost threshold to highlight (default $1.25)
+    """
+    pricing = MODEL_PRICING[model_name]
+    
+    # Define ranges
+    cache_hit_rates = np.linspace(0.5, 1.0, 51)  # 0.5 to 1.0 with 51 points
+    input_output_ratios = np.linspace(0, 350, 71)  # 0 to 350 with 71 points
+    
+    # Create cost matrix
+    cost_matrix = np.zeros((len(input_output_ratios), len(cache_hit_rates)))
+    
+    for i, ratio in enumerate(input_output_ratios):
+        for j, hit_rate in enumerate(cache_hit_rates):
+            if ratio == 0:
+                # Special case: all output tokens
+                output_tokens = TOTAL_TOKENS
+                input_tokens = 0
+                cache_hits = 0
+                cache_writes = 0
+                output_cost = (output_tokens / 1_000_000) * pricing['output']
+                total_cost = output_cost
+            else:
+                calc = calculate_cost(TOTAL_TOKENS, ratio, hit_rate, pricing, cache_duration)
+                total_cost = calc['total_cost']
+            
+            cost_matrix[i, j] = total_cost
+    
+    # Create the plot
+    fig, ax = plt.subplots(figsize=(12, 8))
+    
+    # Create custom colormap (green to yellow to red)
+    colors = ['#2ecc71', '#f1c40f', '#e74c3c']
+    n_bins = 100
+    cmap = LinearSegmentedColormap.from_list('cost', colors, N=n_bins)
+    
+    # Plot heatmap
+    im = ax.imshow(cost_matrix, aspect='auto', origin='lower',
+                   extent=[cache_hit_rates[0], cache_hit_rates[-1],
+                          input_output_ratios[0], input_output_ratios[-1]],
+                   cmap=cmap, vmin=0, vmax=max(3.0, threshold * 1.5))
+    
+    # Add contour line for threshold
+    contour = ax.contour(cache_hit_rates, input_output_ratios, cost_matrix,
+                        levels=[threshold], colors='red', linewidths=3)
+    ax.clabel(contour, inline=True, fontsize=12, fmt=f'${threshold:.2f}')
+    
+    # Add colorbar
+    cbar = plt.colorbar(im, ax=ax, label='Total Cost ($)')
+    cbar.ax.axhline(y=threshold, color='red', linewidth=2, linestyle='--')
+    
+    # Labels and title
+    ax.set_xlabel('Cache Hit Rate', fontsize=12, fontweight='bold')
+    ax.set_ylabel('Input:Output Ratio', fontsize=12, fontweight='bold')
+    ax.set_title(f'Cost Threshold Analysis - {model_name}\n'
+                f'Cache Duration: {cache_duration} | Threshold: ${threshold:.2f} | Total Tokens: {TOTAL_TOKENS:,}',
+                fontsize=14, fontweight='bold', pad=20)
+    
+    # Add grid
+    ax.grid(True, alpha=0.3, linestyle='--', linewidth=0.5)
+    
+    # Format axes
+    ax.set_xticks(np.arange(0.5, 1.05, 0.1))
+    ax.set_xticklabels([f'{x:.0%}' for x in np.arange(0.5, 1.05, 0.1)])
+    
+    # Add text annotation
+    textstr = f'Green: Below threshold\nYellow: Near threshold\nRed: Above threshold'
+    props = dict(boxstyle='round', facecolor='wheat', alpha=0.8)
+    ax.text(0.02, 0.98, textstr, transform=ax.transAxes, fontsize=10,
+            verticalalignment='top', bbox=props)
+    
+    plt.tight_layout()
+    
+    # Save the plot
+    filename = f'threshold_analysis_{model_name.replace(" ", "_")}_{cache_duration}.png'
+    plt.savefig(filename, dpi=300, bbox_inches='tight')
+    print(f"\n📊 Threshold analysis plot saved to: {filename}")
+    
+    # Show the plot
+    plt.show()
+    
+    return filename
+
+
 def main():
     """Main function to run the calculator."""
+    # Check if running in plot mode
+    if len(sys.argv) > 1 and sys.argv[1] == '--plot':
+        model = sys.argv[2] if len(sys.argv) > 2 else "Sonnet 4"
+        cache_duration = sys.argv[3] if len(sys.argv) > 3 and sys.argv[3] in ['5m', '1h'] else '1h'
+        threshold = float(sys.argv[4]) if len(sys.argv) > 4 else 1.25
+        if model not in MODEL_PRICING:
+            print(f"⚠️  Unknown model: {model}. Using Sonnet 4")
+            model = "Sonnet 4"
+        generate_threshold_plot(model, cache_duration, threshold)
     # Check if running in batch mode
-    if len(sys.argv) > 1 and sys.argv[1] == '--batch':
+    elif len(sys.argv) > 1 and sys.argv[1] == '--batch':
         model = sys.argv[2] if len(sys.argv) > 2 else "Sonnet 4"
         cache_duration = sys.argv[3] if len(sys.argv) > 3 and sys.argv[3] in ['5m', '1h'] else '1h'
         if model not in MODEL_PRICING:
@@ -393,12 +495,20 @@ def main():
         model_name, cache_hit_rate, input_output_ratio, cache_duration = get_user_input()
         display_single_calculation(model_name, cache_hit_rate, input_output_ratio, cache_duration)
         
-        # Ask if user wants to run batch mode
+        # Ask if user wants to run batch mode or generate plot
         print("\n" + "-" * 80)
         batch_input = input("\nWould you like to see all scenarios for this model? (y/n): ").strip().lower()
         if batch_input == 'y':
             print("\n")
             batch_mode(model_name, cache_duration)
+        
+        print("\n" + "-" * 80)
+        plot_input = input("\nWould you like to generate a threshold analysis plot? (y/n): ").strip().lower()
+        if plot_input == 'y':
+            threshold_input = input("Enter cost threshold (default $1.25): ").strip()
+            threshold = float(threshold_input) if threshold_input else 1.25
+            print("\n")
+            generate_threshold_plot(model_name, cache_duration, threshold)
 
 
 if __name__ == "__main__":

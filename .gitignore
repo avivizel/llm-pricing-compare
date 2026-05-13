@@ -38,4 +38,7 @@ Thumbs.db
 # cost_summary.csv
 # cost_detailed.csv
 
+# Generated plots
+*.png
+
 # Made with Bob
