@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI API Cost Calculator - Multi-Vendor</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 900px;
+            width: 100%;
+            padding: 40px;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        select, input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        select:focus, input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .input-hint {
+            font-size: 12px;
+            color: #999;
+            margin-top: 5px;
+        }
+
+        .vendor-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+            margin-left: 8px;
+            text-transform: uppercase;
+        }
+
+        .badge-claude {
+            background: #f0e6ff;
+            color: #7c3aed;
+        }
+
+        .badge-openai {
+            background: #e0f2fe;
+            color: #0284c7;
+        }
+
+        .badge-gemini {
+            background: #fef3c7;
+            color: #d97706;
+        }
+
+        .badge-free {
+            background: #d1fae5;
+            color: #059669;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .result {
+            margin-top: 30px;
+            padding: 25px;
+            background: #f8f9fa;
+            border-radius: 12px;
+            border-left: 4px solid #667eea;
+            display: none;
+        }
+
+        .result.show {
+            display: block;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 20px;
+        }
+
+        .result-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .result-item {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .result-label {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .result-value {
+            font-size: 18px;
+            color: #333;
+            font-weight: 600;
+        }
+
+        .total-cost {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .total-cost .label {
+            font-size: 14px;
+            opacity: 0.9;
+            margin-bottom: 5px;
+        }
+
+        .total-cost .value {
+            font-size: 36px;
+            font-weight: 700;
+        }
+
+        .breakdown {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 2px solid #e0e0e0;
+        }
+
+        .breakdown-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        .breakdown-table th {
+            background: #f8f9fa;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 13px;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .breakdown-table td {
+            padding: 12px;
+            border-bottom: 1px solid #f0f0f0;
+            font-size: 14px;
+        }
+
+        .breakdown-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .breakdown-table .label-col {
+            color: #666;
+            font-weight: 500;
+        }
+
+        .breakdown-table .unit-col {
+            color: #999;
+            font-size: 13px;
+            font-family: 'Courier New', monospace;
+        }
+
+        .breakdown-table .value-col {
+            color: #333;
+            font-weight: 600;
+            text-align: right;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .free-tier-notice {
+            background: #d1fae5;
+            color: #065f46;
+            padding: 12px;
+            border-radius: 8px;
+            margin-top: 10px;
+            font-size: 13px;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🤖 AI API Cost Calculator</h1>
+        <p class="subtitle">Compare costs across Claude, OpenAI, and Gemini for 1M tokens</p>
+
+        <form id="calculatorForm">
+            <div class="form-group">
+                <label for="vendor">Select Vendor</label>
+                <select id="vendor" required>
+                    <option value="claude">Claude (Anthropic)</option>
+                    <option value="openai">OpenAI (GPT)</option>
+                    <option value="gemini">Google Gemini</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="model">Select Model</label>
+                <select id="model" required>
+                    <!-- Options populated dynamically -->
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="cacheHitRate">Cache Hit Rate (%)</label>
+                <input type="number" id="cacheHitRate" min="0" max="100" value="75" required>
+                <div class="input-hint">Default: 75% - Percentage of input tokens that are cache hits</div>
+            </div>
+
+            <div class="form-group">
+                <label for="inputOutputRatio">Input:Output Ratio</label>
+                <input type="number" id="inputOutputRatio" min="1" value="80" required>
+                <div class="input-hint">Default: 80:1 - For example, 80 means 80 input tokens for every 1 output token</div>
+            </div>
+
+            <!-- Claude-specific -->
+            <div class="form-group" id="cacheDurationGroup">
+                <label for="cacheDuration">Cache Write Duration</label>
+                <select id="cacheDuration">
+                    <option value="5m">5 minutes (short sessions)</option>
+                    <option value="1h" selected>1 hour (default - longer sessions)</option>
+                </select>
+                <div class="input-hint">Claude only: Choose based on your session duration</div>
+            </div>
+
+            <!-- Gemini-specific -->
+            <div class="form-group hidden" id="promptLengthGroup">
+                <label for="promptLength">Prompt Length</label>
+                <select id="promptLength">
+                    <option value="small" selected>≤ 128K tokens (standard)</option>
+                    <option value="large">> 128K tokens (extended context)</option>
+                </select>
+                <div class="input-hint">Gemini Pro only: Different pricing for longer prompts</div>
+            </div>
+
+            <button type="submit">Calculate Cost</button>
+        </form>
+
+        <div id="result" class="result">
+            <h2>💰 Cost Calculation Result</h2>
+            
+            <div id="freeTierNotice" class="free-tier-notice hidden">
+                ✨ This model has a FREE tier! Calculations shown are for paid tier.
+            </div>
+
+            <div class="result-grid">
+                <div class="result-item">
+                    <div class="result-label">Vendor</div>
+                    <div class="result-value" id="vendorName">-</div>
+                </div>
+                <div class="result-item">
+                    <div class="result-label">Model</div>
+                    <div class="result-value" id="modelName">-</div>
+                </div>
+                <div class="result-item">
+                    <div class="result-label">Total Tokens</div>
+                    <div class="result-value">1,000,000</div>
+                </div>
+                <div class="result-item">
+                    <div class="result-label">Output Tokens</div>
+                    <div class="result-value" id="outputTokens">-</div>
+                </div>
+                <div class="result-item">
+                    <div class="result-label">Input Tokens</div>
+                    <div class="result-value" id="inputTokens">-</div>
+                </div>
+                <div class="result-item">
+                    <div class="result-label">Cache Hits</div>
+                    <div class="result-value" id="cacheHits">-</div>
+                </div>
+                <div class="result-item">
+                    <div class="result-label">Cache Writes</div>
+                    <div class="result-value" id="cacheWrites">-</div>
+                </div>
+            </div>
+
+            <div class="breakdown">
+                <h3 style="margin-bottom: 15px; color: #333;">Cost Breakdown</h3>
+                <table class="breakdown-table">
+                    <thead>
+                        <tr>
+                            <th>Cost Component</th>
+                            <th>Unit Price (per 1M tokens)</th>
+                            <th style="text-align: right;">Total Cost</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="label-col">Output Cost</td>
+                            <td class="unit-col" id="outputUnitPrice">-</td>
+                            <td class="value-col" id="outputCost">$0.00</td>
+                        </tr>
+                        <tr>
+                            <td class="label-col">Cache Hit Cost</td>
+                            <td class="unit-col" id="cacheHitUnitPrice">-</td>
+                            <td class="value-col" id="cacheHitCost">$0.00</td>
+                        </tr>
+                        <tr>
+                            <td class="label-col">Cache Write Cost</td>
+                            <td class="unit-col" id="cacheWriteUnitPrice">-</td>
+                            <td class="value-col" id="cacheWriteCost">$0.00</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="total-cost">
+                <div class="label">Total Cost for 1M Tokens</div>
+                <div class="value" id="totalCost">$0.00</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Vendor pricing data
+        const VENDOR_PRICING = {
+            claude: {
+                name: 'Claude (Anthropic)',
+                models: {
+                    'Opus 4.7': { base_input: 5.00, cache_write_5m: 6.25, cache_write_1h: 10.00, cache_hit: 0.50, output: 25.00, free: false },
+                    'Opus 4.6': { base_input: 5.00, cache_write_5m: 6.25, cache_write_1h: 10.00, cache_hit: 0.50, output: 25.00, free: false },
+                    'Opus 4.5': { base_input: 5.00, cache_write_5m: 6.25, cache_write_1h: 10.00, cache_hit: 0.50, output: 25.00, free: false },
+                    'Sonnet 4.6': { base_input: 3.00, cache_write_5m: 3.75, cache_write_1h: 6.00, cache_hit: 0.30, output: 15.00, free: false },
+                    'Sonnet 4.5': { base_input: 3.00, cache_write_5m: 3.75, cache_write_1h: 6.00, cache_hit: 0.30, output: 15.00, free: false },
+                    'Sonnet 4': { base_input: 3.00, cache_write_5m: 3.75, cache_write_1h: 6.00, cache_hit: 0.30, output: 15.00, free: false },
+                    'Haiku 4.5': { base_input: 1.00, cache_write_5m: 1.25, cache_write_1h: 2.00, cache_hit: 0.10, output: 5.00, free: false },
+                    'Haiku 3.5': { base_input: 0.80, cache_write_5m: 1.00, cache_write_1h: 1.60, cache_hit: 0.08, output: 4.00, free: false },
+                    'Haiku 3': { base_input: 0.25, cache_write_5m: 0.30, cache_write_1h: 0.50, cache_hit: 0.03, output: 1.25, free: false }
+                }
+            },
+            openai: {
+                name: 'OpenAI (GPT)',
+                models: {
+                    'GPT-5.5': { base_input: 5.00, cached_input: 0.50, output: 30.00, free: false },
+                    'GPT-5.4': { base_input: 2.50, cached_input: 0.25, output: 10.00, free: false },
+                    'GPT-5.4 mini': { base_input: 0.75, cached_input: 0.075, output: 4.50, free: false }
+                }
+            },
+            gemini: {
+                name: 'Google Gemini',
+                models: {
+                    'Gemini 3.5 Flash': { 
+                        input_small: 1.50, input_large: 1.50,
+                        output_small: 9.00, output_large: 9.00,
+                        cache_small: 0.15, cache_large: 0.15,
+                        free: true
+                    },
+                    'Gemini 3.1 Flash-Lite': {
+                        input_small: 0.25, input_large: 0.25,
+                        output_small: 1.50, output_large: 1.50,
+                        cache_small: 0.025, cache_large: 0.025,
+                        free: true
+                    },
+                    'Gemini 3.1 Pro': {
+                        input_small: 2.00, input_large: 4.00,
+                        output_small: 12.00, output_large: 18.00,
+                        cache_small: 0.20, cache_large: 0.40,
+                        free: false
+                    }
+                }
+            }
+        };
+
+        const TOTAL_TOKENS = 1000000;
+
+        // DOM elements
+        const vendorSelect = document.getElementById('vendor');
+        const modelSelect = document.getElementById('model');
+        const cacheDurationGroup = document.getElementById('cacheDurationGroup');
+        const promptLengthGroup = document.getElementById('promptLengthGroup');
+        const freeTierNotice = document.getElementById('freeTierNotice');
+
+        // Update model options when vendor changes
+        vendorSelect.addEventListener('change', updateModelOptions);
+
+        function updateModelOptions() {
+            const vendor = vendorSelect.value;
+            const models = VENDOR_PRICING[vendor].models;
+            
+            modelSelect.innerHTML = '';
+            Object.keys(models).forEach(modelName => {
+                const option = document.createElement('option');
+                option.value = modelName;
+                option.textContent = modelName;
+                if (models[modelName].free) {
+                    option.textContent += ' (FREE tier available)';
+                }
+                modelSelect.appendChild(option);
+            });
+
+            // Show/hide vendor-specific controls
+            if (vendor === 'claude') {
+                cacheDurationGroup.classList.remove('hidden');
+                promptLengthGroup.classList.add('hidden');
+            } else if (vendor === 'gemini') {
+                cacheDurationGroup.classList.add('hidden');
+                promptLengthGroup.classList.remove('hidden');
+            } else {
+                cacheDurationGroup.classList.add('hidden');
+                promptLengthGroup.classList.add('hidden');
+            }
+        }
+
+        // Initialize model options
+        updateModelOptions();
+
+        function formatNumber(num) {
+            return num.toLocaleString();
+        }
+
+        function formatCurrency(num) {
+            return '$' + num.toFixed(4);
+        }
+
+        function calculateCostClaude(totalTokens, inputOutputRatio, cacheHitRate, pricing, cacheDuration) {
+            const outputTokens = totalTokens / (inputOutputRatio + 1);
+            const inputTokens = totalTokens - outputTokens;
+            const cacheHits = inputTokens * cacheHitRate;
+            const cacheWrites = inputTokens * (1 - cacheHitRate);
+            
+            const cacheWritePrice = pricing[`cache_write_${cacheDuration}`];
+            
+            const outputCost = (outputTokens / 1000000) * pricing.output;
+            const cacheHitCost = (cacheHits / 1000000) * pricing.cache_hit;
+            const cacheWriteCost = (cacheWrites / 1000000) * cacheWritePrice;
+            const totalCost = outputCost + cacheHitCost + cacheWriteCost;
+            
+            return {
+                outputTokens: Math.round(outputTokens),
+                inputTokens: Math.round(inputTokens),
+                cacheHits: Math.round(cacheHits),
+                cacheWrites: Math.round(cacheWrites),
+                outputCost,
+                cacheHitCost,
+                cacheWriteCost,
+                totalCost,
+                outputUnitPrice: pricing.output,
+                cacheHitUnitPrice: pricing.cache_hit,
+                cacheWriteUnitPrice: cacheWritePrice
+            };
+        }
+
+        function calculateCostOpenAI(totalTokens, inputOutputRatio, cacheHitRate, pricing) {
+            const outputTokens = totalTokens / (inputOutputRatio + 1);
+            const inputTokens = totalTokens - outputTokens;
+            const cacheHits = inputTokens * cacheHitRate;
+            const cacheWrites = inputTokens * (1 - cacheHitRate);
+            
+            const outputCost = (outputTokens / 1000000) * pricing.output;
+            const cacheHitCost = (cacheHits / 1000000) * pricing.cached_input;
+            const cacheWriteCost = (cacheWrites / 1000000) * pricing.base_input;
+            const totalCost = outputCost + cacheHitCost + cacheWriteCost;
+            
+            return {
+                outputTokens: Math.round(outputTokens),
+                inputTokens: Math.round(inputTokens),
+                cacheHits: Math.round(cacheHits),
+                cacheWrites: Math.round(cacheWrites),
+                outputCost,
+                cacheHitCost,
+                cacheWriteCost,
+                totalCost,
+                outputUnitPrice: pricing.output,
+                cacheHitUnitPrice: pricing.cached_input,
+                cacheWriteUnitPrice: pricing.base_input
+            };
+        }
+
+        function calculateCostGemini(totalTokens, inputOutputRatio, cacheHitRate, pricing, promptLength) {
+            const outputTokens = totalTokens / (inputOutputRatio + 1);
+            const inputTokens = totalTokens - outputTokens;
+            const cacheHits = inputTokens * cacheHitRate;
+            const cacheWrites = inputTokens * (1 - cacheHitRate);
+            
+            const inputPrice = promptLength === 'small' ? pricing.input_small : pricing.input_large;
+            const outputPrice = promptLength === 'small' ? pricing.output_small : pricing.output_large;
+            const cachePrice = promptLength === 'small' ? pricing.cache_small : pricing.cache_large;
+            
+            const outputCost = (outputTokens / 1000000) * outputPrice;
+            const cacheHitCost = (cacheHits / 1000000) * cachePrice;
+            const cacheWriteCost = (cacheWrites / 1000000) * inputPrice;
+            const totalCost = outputCost + cacheHitCost + cacheWriteCost;
+            
+            return {
+                outputTokens: Math.round(outputTokens),
+                inputTokens: Math.round(inputTokens),
+                cacheHits: Math.round(cacheHits),
+                cacheWrites: Math.round(cacheWrites),
+                outputCost,
+                cacheHitCost,
+                cacheWriteCost,
+                totalCost,
+                outputUnitPrice: outputPrice,
+                cacheHitUnitPrice: cachePrice,
+                cacheWriteUnitPrice: inputPrice
+            };
+        }
+
+        document.getElementById('calculatorForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const vendor = vendorSelect.value;
+            const model = modelSelect.value;
+            const cacheHitRate = parseFloat(document.getElementById('cacheHitRate').value) / 100;
+            const inputOutputRatio = parseInt(document.getElementById('inputOutputRatio').value);
+            
+            const pricing = VENDOR_PRICING[vendor].models[model];
+            let result;
+
+            if (vendor === 'claude') {
+                const cacheDuration = document.getElementById('cacheDuration').value;
+                result = calculateCostClaude(TOTAL_TOKENS, inputOutputRatio, cacheHitRate, pricing, cacheDuration);
+            } else if (vendor === 'openai') {
+                result = calculateCostOpenAI(TOTAL_TOKENS, inputOutputRatio, cacheHitRate, pricing);
+            } else if (vendor === 'gemini') {
+                const promptLength = document.getElementById('promptLength').value;
+                result = calculateCostGemini(TOTAL_TOKENS, inputOutputRatio, cacheHitRate, pricing, promptLength);
+            }
+
+            // Update result display
+            document.getElementById('vendorName').textContent = VENDOR_PRICING[vendor].name;
+            document.getElementById('modelName').textContent = model;
+            document.getElementById('outputTokens').textContent = formatNumber(result.outputTokens);
+            document.getElementById('inputTokens').textContent = formatNumber(result.inputTokens);
+            document.getElementById('cacheHits').textContent = formatNumber(result.cacheHits);
+            document.getElementById('cacheWrites').textContent = formatNumber(result.cacheWrites);
+            
+            // Update cost breakdown with unit prices
+            document.getElementById('outputUnitPrice').textContent = formatCurrency(result.outputUnitPrice);
+            document.getElementById('outputCost').textContent = formatCurrency(result.outputCost);
+            document.getElementById('cacheHitUnitPrice').textContent = formatCurrency(result.cacheHitUnitPrice);
+            document.getElementById('cacheHitCost').textContent = formatCurrency(result.cacheHitCost);
+            document.getElementById('cacheWriteUnitPrice').textContent = formatCurrency(result.cacheWriteUnitPrice);
+            document.getElementById('cacheWriteCost').textContent = formatCurrency(result.cacheWriteCost);
+            document.getElementById('totalCost').textContent = formatCurrency(result.totalCost);
+
+            // Show/hide free tier notice
+            if (pricing.free) {
+                freeTierNotice.classList.remove('hidden');
+            } else {
+                freeTierNotice.classList.add('hidden');
+            }
+
+            // Show result
+            document.getElementById('result').classList.add('show');
+
+            // Scroll to result
+            document.getElementById('result').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        });
+    </script>
+</body>
+</html>
