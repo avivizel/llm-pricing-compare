@@ -301,7 +301,44 @@
         .cost-chart-subtitle {
             font-size: 11px;
             color: #666;
-            margin-bottom: 10px;
+            margin-bottom: 12px;
+        }
+
+        .chart-sort-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+        }
+
+        .chart-sort-label {
+            font-size: 13px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .sort-btn {
+            padding: 8px 18px;
+            border: 2px solid #667eea;
+            border-radius: 8px;
+            background: #fff;
+            color: #667eea;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            width: auto;
+            transition: background 0.2s, color 0.2s;
+        }
+
+        .sort-btn:hover {
+            background: #eef2ff;
+        }
+
+        .sort-btn.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #fff;
+            border-color: transparent;
         }
 
         .cost-chart-legend {
@@ -540,8 +577,13 @@
         </div>
 
         <section class="cost-chart-section" aria-label="All LLM cost comparison">
-            <h3>All LLM costs — most to least expensive</h3>
-            <p class="cost-chart-subtitle">Cost for 1M tokens using current cache hit rate and input:output ratio. Selected model highlighted in orange.</p>
+            <h3 id="costChartTitle">All LLM costs — most to least expensive</h3>
+            <p class="cost-chart-subtitle" id="costChartSubtitle">Cost for 1M tokens using current cache hit rate and input:output ratio. Selected model highlighted in orange.</p>
+            <div class="chart-sort-controls">
+                <span class="chart-sort-label">Sort chart by:</span>
+                <button type="button" class="sort-btn active" data-sort="price" id="sortByPrice">Price (high → low)</button>
+                <button type="button" class="sort-btn" data-sort="satisfaction" id="sortBySatisfaction">Satisfaction (high → low)</button>
+            </div>
             <div class="cost-chart-legend">
                 <span><span class="legend-dot selected"></span>Selected model</span>
                 <span><span class="legend-dot other"></span>Other models</span>
@@ -552,14 +594,90 @@
         </section>
     </div>
 
-    <script src="cost-engine.js?v=6"></script>
-    <script src="pricing-data.js?v=6"></script>
+    <script src="cost-engine.js?v=8"></script>
+    <script src="pricing-data.js?v=8"></script>
     <script>
         let pricingData = null;
+        let chartSortMode = 'price';
         const TOTAL_TOKENS = CostEngine.TOTAL_TOKENS;
 
         function formatSatisfaction(modelData) {
             return modelData?.satisfaction?.summary || '';
+        }
+
+        function formatSatisfactionShort(modelData) {
+            const s = modelData?.satisfaction;
+            if (!s) {
+                return 'N/A';
+            }
+            if (s.csat_5 != null) {
+                return `CSAT ${s.csat_5.toFixed(2)}/5`;
+            }
+            if (s.arena_score != null) {
+                return `Arena ${s.arena_score}${s.arena_margin != null ? `±${s.arena_margin}` : ''}`;
+            }
+            if (s.satisfaction_pct != null) {
+                return `${s.satisfaction_pct}% sat.`;
+            }
+            if (s.usage_pct != null) {
+                return `${s.usage_pct}% usage`;
+            }
+            return 'N/A';
+        }
+
+        function getSatisfactionScore(modelData) {
+            const s = modelData?.satisfaction;
+            if (!s) {
+                return -1;
+            }
+            if (s.csat_5 != null) {
+                let score = s.csat_5;
+                if (s.nss != null) {
+                    score += s.nss / 50;
+                }
+                if (s.nps != null) {
+                    score += s.nps / 100;
+                }
+                if (s.satisfaction_pct != null) {
+                    score = Math.max(score, (s.satisfaction_pct / 100) * 5);
+                }
+                return score;
+            }
+            if (s.arena_score != null) {
+                let score = s.arena_score / 320;
+                if (s.arena_rank != null) {
+                    score += Math.max(0, (15 - s.arena_rank) / 10);
+                }
+                return score;
+            }
+            if (s.satisfaction_pct != null) {
+                return (s.satisfaction_pct / 100) * 5;
+            }
+            if (s.usage_pct != null) {
+                return (s.usage_pct / 100) * 3;
+            }
+            return -1;
+        }
+
+        function setChartSortMode(mode) {
+            chartSortMode = mode;
+            document.querySelectorAll('.sort-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.sort === mode);
+            });
+            updateChartHeadings(mode);
+            updateCostChart();
+        }
+
+        function updateChartHeadings(mode) {
+            const titleEl = document.getElementById('costChartTitle');
+            const subtitleEl = document.getElementById('costChartSubtitle');
+            if (mode === 'satisfaction') {
+                titleEl.textContent = 'All LLM satisfaction — highest to lowest';
+                subtitleEl.textContent = 'Ranked by satisfaction from llms 2.pdf (CSAT, Arena score, or usage). Selected model highlighted in orange.';
+            } else {
+                titleEl.textContent = 'All LLM costs — most to least expensive';
+                subtitleEl.textContent = 'Cost for 1M tokens using current cache hit rate and input:output ratio. Selected model highlighted in orange.';
+            }
         }
 
         function setSatisfactionElement(elementId, modelData) {
@@ -636,7 +754,7 @@
             return CostEngine.calculateCost(modelData, params.inputOutputRatio, cacheHitRate, options);
         }
 
-        function collectAllModelCosts() {
+        function collectAllChartEntries() {
             if (!pricingData?.vendors) {
                 return [];
             }
@@ -657,25 +775,37 @@
                         modelName,
                         label: `${provider} · ${modelName}`,
                         cost: result.totalCost,
+                        satisfactionScore: getSatisfactionScore(modelData),
+                        satisfactionLabel: formatSatisfactionShort(modelData),
+                        satisfactionSummary: formatSatisfaction(modelData),
                     });
                 }
             }
 
-            return entries.sort((a, b) => b.cost - a.cost);
+            return entries;
         }
 
         function updateCostChart() {
             const chartEl = document.getElementById('costChart');
             const selectedVendor = document.getElementById('vendor').value;
             const selectedModel = document.getElementById('model').value;
-            const entries = collectAllModelCosts();
+            const entries = collectAllChartEntries();
 
             if (entries.length === 0) {
                 chartEl.innerHTML = '<div class="cost-chart-empty">No pricing data available for chart.</div>';
                 return;
             }
 
-            const maxCost = entries[0].cost || 1;
+            if (chartSortMode === 'satisfaction') {
+                entries.sort((a, b) => b.satisfactionScore - a.satisfactionScore);
+            } else {
+                entries.sort((a, b) => b.cost - a.cost);
+            }
+
+            const maxBarValue = chartSortMode === 'satisfaction'
+                ? Math.max(...entries.map(entry => Math.max(0, entry.satisfactionScore)), 0.01)
+                : (entries[0].cost || 1);
+
             chartEl.innerHTML = '';
 
             for (const entry of entries) {
@@ -688,18 +818,28 @@
                 const label = document.createElement('div');
                 label.className = 'chart-label';
                 label.textContent = entry.label;
-                label.title = entry.label;
+                label.title = chartSortMode === 'satisfaction'
+                    ? (entry.satisfactionSummary || entry.satisfactionLabel)
+                    : `${entry.label} — $${entry.cost.toFixed(4)}`;
 
                 const barWrap = document.createElement('div');
                 barWrap.className = 'chart-bar-wrap';
                 const bar = document.createElement('div');
                 bar.className = 'chart-bar';
-                bar.style.width = `${Math.max(2, (entry.cost / maxCost) * 100)}%`;
+                const barValue = chartSortMode === 'satisfaction'
+                    ? Math.max(0, entry.satisfactionScore)
+                    : entry.cost;
+                bar.style.width = `${Math.max(2, (barValue / maxBarValue) * 100)}%`;
                 barWrap.appendChild(bar);
 
                 const value = document.createElement('div');
                 value.className = 'chart-value';
-                value.textContent = '$' + entry.cost.toFixed(4);
+                if (chartSortMode === 'satisfaction') {
+                    value.textContent = entry.satisfactionLabel;
+                    value.title = entry.satisfactionSummary || entry.satisfactionLabel;
+                } else {
+                    value.textContent = '$' + entry.cost.toFixed(4);
+                }
 
                 row.appendChild(label);
                 row.appendChild(barWrap);
@@ -967,6 +1107,12 @@
         ['cacheHitRate', 'inputOutputRatio', 'cacheDuration', 'promptLength'].forEach(id => {
             document.getElementById(id).addEventListener('input', runCalculation);
             document.getElementById(id).addEventListener('change', runCalculation);
+        });
+
+        document.querySelectorAll('.sort-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                setChartSortMode(this.dataset.sort);
+            });
         });
 
         document.getElementById('calculatorForm').addEventListener('submit', function(e) {
