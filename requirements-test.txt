@@ -1,0 +1,26 @@
+# Test Dependencies for Claude Code Cost Analysis
+# Install with: pip install -r requirements-test.txt
+
+# Core testing framework
+pytest>=7.4.0
+pytest-cov>=4.1.0
+pytest-mock>=3.11.1
+
+# Test utilities
+pytest-timeout>=2.1.0
+pytest-xdist>=3.3.1  # For parallel test execution
+
+# Code coverage
+coverage[toml]>=7.3.0
+
+# Mocking and fixtures
+responses>=0.23.0  # For mocking HTTP requests
+freezegun>=1.2.2  # For mocking datetime
+
+# Code quality
+pytest-clarity>=1.0.1  # Better assertion output
+pytest-sugar>=0.9.7  # Better test output formatting
+
+# Production dependencies (from requirements.txt)
+requests>=2.31.0
+beautifulsoup4>=4.12.0
