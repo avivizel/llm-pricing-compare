@@ -595,7 +595,8 @@
     </div>
 
     <script src="cost-engine.js?v=8"></script>
-    <script src="pricing-data.js?v=8"></script>
+    <script src="pricing-ui.js?v=1"></script>
+    <script src="pricing-data.js?v=9"></script>
     <script>
         let pricingData = null;
         let chartSortMode = 'price';
@@ -673,7 +674,8 @@
             const subtitleEl = document.getElementById('costChartSubtitle');
             if (mode === 'satisfaction') {
                 titleEl.textContent = 'All LLM satisfaction — highest to lowest';
-                subtitleEl.textContent = 'Ranked by satisfaction from llms 2.pdf (CSAT, Arena score, or usage). Selected model highlighted in orange.';
+                const src = pricingData?.notes?.satisfaction_source || 'local satisfaction data';
+                subtitleEl.textContent = `Ranked by satisfaction from ${src} (CSAT, Arena score, or usage). Selected model highlighted in orange.`;
             } else {
                 titleEl.textContent = 'All LLM costs — most to least expensive';
                 subtitleEl.textContent = 'Cost for 1M tokens using current cache hit rate and input:output ratio. Selected model highlighted in orange.';
@@ -692,41 +694,28 @@
             }
         }
 
+        function getUiDom() {
+            return {
+                vendorSelect: document.getElementById('vendor'),
+                costChart: document.getElementById('costChart'),
+                pricingSource: document.getElementById('pricingSource'),
+            };
+        }
+
         function providerLabel(vendorKey, vendorData) {
-            return vendorData?.provider_name || vendorKey.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+            return PricingUI.providerLabel(vendorKey, vendorData);
         }
 
         function isPricingModel(modelData) {
-            if (!modelData || typeof modelData !== 'object') {
-                return false;
-            }
-            return (
-                modelData.subscription !== undefined ||
-                modelData.base_input !== undefined ||
-                modelData.input_small !== undefined ||
-                modelData.input !== undefined
-            );
+            return PricingUI.isPricingModel(modelData);
         }
 
         function getVendorModels(vendorKey) {
-            const models = pricingData?.vendors?.[vendorKey]?.models;
-            if (!models || typeof models !== 'object') {
-                return [];
-            }
-            return Object.entries(models).filter(([, modelData]) => isPricingModel(modelData));
+            return PricingUI.getVendorModels(pricingData, vendorKey);
         }
 
         function allModelNames() {
-            const names = new Set();
-            if (!pricingData?.vendors) {
-                return names;
-            }
-            for (const vendorKey of Object.keys(pricingData.vendors)) {
-                for (const [modelName] of getVendorModels(vendorKey)) {
-                    names.add(modelName.toLowerCase());
-                }
-            }
-            return names;
+            return PricingUI.allModelNames(pricingData);
         }
 
         function getCalculationParams() {
@@ -786,67 +775,14 @@
         }
 
         function updateCostChart() {
-            const chartEl = document.getElementById('costChart');
-            const selectedVendor = document.getElementById('vendor').value;
-            const selectedModel = document.getElementById('model').value;
             const entries = collectAllChartEntries();
+            PricingUI.renderCostChart(entries, getUiDom(), {
+                chartSortMode,
+                selectedVendor: document.getElementById('vendor').value,
+                selectedModel: document.getElementById('model').value,
+            });
 
-            if (entries.length === 0) {
-                chartEl.innerHTML = '<div class="cost-chart-empty">No pricing data available for chart.</div>';
-                return;
-            }
-
-            if (chartSortMode === 'satisfaction') {
-                entries.sort((a, b) => b.satisfactionScore - a.satisfactionScore);
-            } else {
-                entries.sort((a, b) => b.cost - a.cost);
-            }
-
-            const maxBarValue = chartSortMode === 'satisfaction'
-                ? Math.max(...entries.map(entry => Math.max(0, entry.satisfactionScore)), 0.01)
-                : (entries[0].cost || 1);
-
-            chartEl.innerHTML = '';
-
-            for (const entry of entries) {
-                const isSelected = entry.vendorKey === selectedVendor && entry.modelName === selectedModel;
-                const row = document.createElement('div');
-                row.className = 'chart-row' + (isSelected ? ' selected' : '');
-                row.dataset.vendor = entry.vendorKey;
-                row.dataset.model = entry.modelName;
-
-                const label = document.createElement('div');
-                label.className = 'chart-label';
-                label.textContent = entry.label;
-                label.title = chartSortMode === 'satisfaction'
-                    ? (entry.satisfactionSummary || entry.satisfactionLabel)
-                    : `${entry.label} — $${entry.cost.toFixed(4)}`;
-
-                const barWrap = document.createElement('div');
-                barWrap.className = 'chart-bar-wrap';
-                const bar = document.createElement('div');
-                bar.className = 'chart-bar';
-                const barValue = chartSortMode === 'satisfaction'
-                    ? Math.max(0, entry.satisfactionScore)
-                    : entry.cost;
-                bar.style.width = `${Math.max(2, (barValue / maxBarValue) * 100)}%`;
-                barWrap.appendChild(bar);
-
-                const value = document.createElement('div');
-                value.className = 'chart-value';
-                if (chartSortMode === 'satisfaction') {
-                    value.textContent = entry.satisfactionLabel;
-                    value.title = entry.satisfactionSummary || entry.satisfactionLabel;
-                } else {
-                    value.textContent = '$' + entry.cost.toFixed(4);
-                }
-
-                row.appendChild(label);
-                row.appendChild(barWrap);
-                row.appendChild(value);
-                chartEl.appendChild(row);
-            }
-
+            const chartEl = document.getElementById('costChart');
             const selectedRow = chartEl.querySelector('.chart-row.selected');
             if (selectedRow) {
                 selectedRow.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
@@ -854,83 +790,29 @@
         }
 
         function applyPricingData(data, sourceLabel) {
-            pricingData = data;
-            const sourceEl = document.getElementById('pricingSource');
-            if (data.last_updated) {
-                sourceEl.textContent = `${sourceLabel} (updated ${new Date(data.last_updated).toLocaleString()})`;
-            } else {
-                sourceEl.textContent = sourceLabel;
-            }
-            populateVendors();
-            updateCostChart();
+            const state = { pricingData: null };
+            PricingUI.applyPricingData(data, sourceLabel, state, getUiDom(), {
+                populateModels,
+                updateCostChart,
+            });
+            pricingData = state.pricingData;
         }
 
-        // Load pricing data from local store (JS bundle first, then JSON fetch)
         async function loadPricing() {
-            if (window.PRICING_DATA && window.PRICING_DATA.vendors) {
-                applyPricingData(window.PRICING_DATA, 'Using local pricing store');
-                return;
-            }
-
-            try {
-                const response = await fetch('pricing.json');
-                if (!response.ok) {
-                    throw new Error(`HTTP ${response.status}`);
-                }
-                applyPricingData(await response.json(), 'Using local pricing store');
-            } catch (error) {
-                console.error('Failed to load pricing data:', error);
-                const onFileProtocol = window.location.protocol === 'file:';
-                const message = onFileProtocol
-                    ? 'Could not load pricing.json when opening this file directly.\n\nRun: python serve.py\nThen open: http://localhost:8000/index-all-vendors.html\n\nOr run: python update_pricing.py to regenerate pricing-data.js'
-                    : 'Failed to load pricing data. Run: python update_pricing.py';
-                alert(message);
-            }
+            const state = { pricingData: null };
+            await PricingUI.loadPricing({
+                state,
+                dom: getUiDom(),
+                hooks: {
+                    populateModels,
+                    updateCostChart,
+                },
+            });
+            pricingData = state.pricingData;
         }
 
-        // Provider dropdown: company names only (never LLM model names)
         function populateVendors() {
-            const vendorSelect = document.getElementById('vendor');
-            const previousVendor = vendorSelect.value;
-            vendorSelect.innerHTML = '';
-
-            if (!pricingData?.vendors) {
-                vendorSelect.innerHTML = '<option value="">No providers available</option>';
-                populateModels();
-                return;
-            }
-
-            const modelNames = allModelNames();
-            const providers = Object.entries(pricingData.vendors)
-                .filter(([vendorKey, vendorData]) => getVendorModels(vendorKey).length > 0)
-                .map(([vendorKey, vendorData]) => ({
-                    key: vendorKey,
-                    label: providerLabel(vendorKey, vendorData),
-                }))
-                .filter(entry => !modelNames.has(entry.label.toLowerCase()))
-                .sort((a, b) => a.label.localeCompare(b.label));
-
-            if (providers.length === 0) {
-                vendorSelect.innerHTML = '<option value="">No providers available</option>';
-                populateModels();
-                return;
-            }
-
-            for (const provider of providers) {
-                const option = document.createElement('option');
-                option.value = provider.key;
-                option.textContent = provider.label;
-                vendorSelect.appendChild(option);
-            }
-
-            const availableKeys = new Set(providers.map(p => p.key));
-            if (previousVendor && availableKeys.has(previousVendor)) {
-                vendorSelect.value = previousVendor;
-            } else {
-                vendorSelect.selectedIndex = 0;
-            }
-
-            populateModels();
+            PricingUI.populateVendors(pricingData, getUiDom(), { populateModels });
         }
 
         // Model dropdown: LLMs for the selected provider only

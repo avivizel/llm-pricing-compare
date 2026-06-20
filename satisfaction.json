@@ -1,23 +1,32 @@
 {
-  "source": "llms 2.pdf",
-  "updated": "2026-06-20",
+  "source": "Stack Overflow Developer Survey 2025 + JetBrains AI Pulse 2026 + Arena AI Coding Leaderboard",
+  "updated": "2026-06-20T12:09:30.077809+00:00",
   "vendor_defaults": {
     "claude": {
-      "summary": "CSAT 3.80/5, NSS +11.1, NPS 54 (Claude Code 91% CSAT)",
+      "summary": "Claude Code 91% CSAT, NPS 54, 18% work adoption (JetBrains AI Pulse)",
       "csat_5": 3.8,
       "nss": 11.1,
-      "nps": 54
+      "nps": 54.0,
+      "usage_pct": 18.0,
+      "source": "JetBrains AI Pulse 2026",
+      "source_url": "https://blog.jetbrains.com/research/2026/04/which-ai-coding-tools-do-developers-actually-use-at-work/",
+      "satisfaction_pct": 91.0
     },
     "openai": {
-      "summary": "CSAT 3.78/5, NSS +8.6",
+      "summary": "81.7% AI-agent usage (Stack Overflow survey)",
       "csat_5": 3.78,
-      "nss": 8.6
+      "nss": 8.6,
+      "usage_pct": 81.7,
+      "source": "Stack Overflow Developer Survey 2025",
+      "source_url": "https://survey.stackoverflow.co/2025/ai"
     },
     "gemini": {
-      "summary": "CSAT 3.51/5, NSS −4.5 (47.4% AI-agent usage)",
+      "summary": "47.4% AI-agent usage (Stack Overflow survey)",
       "csat_5": 3.51,
       "nss": -4.5,
-      "usage_pct": 47.4
+      "usage_pct": 47.4,
+      "source": "Stack Overflow Developer Survey 2025",
+      "source_url": "https://survey.stackoverflow.co/2025/ai"
     },
     "ibm_granite": {
       "summary": "No public CSAT (enterprise / governed deployments)"
@@ -53,24 +62,34 @@
     },
     "cursor": {
       "summary": "18% work adoption (JetBrains AI Pulse); no model-level CSAT",
-      "usage_pct": 18.0
+      "usage_pct": 18.0,
+      "source": "JetBrains AI Pulse 2026",
+      "source_url": "https://blog.jetbrains.com/research/2026/04/which-ai-coding-tools-do-developers-actually-use-at-work/"
     },
     "github_copilot": {
-      "summary": "67.9% AI-agent usage, 72% developer satisfaction",
+      "summary": "67.9% AI-agent usage (Stack Overflow survey)",
       "usage_pct": 67.9,
-      "satisfaction_pct": 72.0
+      "satisfaction_pct": 72.0,
+      "source": "Stack Overflow Developer Survey 2025",
+      "source_url": "https://survey.stackoverflow.co/2025/ai"
     },
     "amazon_q": {
       "summary": "3.9% AI-agent usage (Stack Overflow survey)",
-      "usage_pct": 3.9
+      "usage_pct": 3.9,
+      "source": "Stack Overflow Developer Survey 2025",
+      "source_url": "https://survey.stackoverflow.co/2025/ai"
     },
     "tabnine": {
-      "summary": "5% AI-agent usage (Stack Overflow survey)",
-      "usage_pct": 5.0
+      "summary": "5.0% AI-agent usage (Stack Overflow survey)",
+      "usage_pct": 5.0,
+      "source": "Stack Overflow Developer Survey 2025",
+      "source_url": "https://survey.stackoverflow.co/2025/ai"
     },
     "replit": {
-      "summary": "5% AI-agent usage (Stack Overflow survey)",
-      "usage_pct": 5.0
+      "summary": "5.0% AI-agent usage (Stack Overflow survey)",
+      "usage_pct": 5.0,
+      "source": "Stack Overflow Developer Survey 2025",
+      "source_url": "https://survey.stackoverflow.co/2025/ai"
     },
     "bigcode": {
       "summary": "No broad CSAT found (open-source family)"
@@ -96,25 +115,32 @@
     },
     "qwen": {
       "Qwen3.7 Max Preview": {
-        "summary": "Arena rank #12, score 1526±18",
-        "arena_rank": 12,
-        "arena_score": 1526,
-        "arena_margin": 18
+        "summary": "Arena rank #10, score 1531±11",
+        "arena_rank": 10,
+        "arena_score": 1531,
+        "arena_margin": 11,
+        "source": "Arena AI Coding Leaderboard",
+        "source_url": "https://arena.ai/leaderboard"
       }
     },
     "kimi": {
       "Kimi K2.6": {
-        "summary": "Arena coding score 1510±8",
-        "arena_score": 1510,
-        "arena_margin": 8
+        "summary": "Arena rank #12, score 1513±9",
+        "arena_score": 1513,
+        "arena_margin": 9,
+        "arena_rank": 12,
+        "source": "Arena AI Coding Leaderboard",
+        "source_url": "https://arena.ai/leaderboard"
       }
     },
     "glm": {
       "GLM 5.1": {
-        "summary": "Arena rank #9, score 1529±10",
+        "summary": "Arena rank #9, score 1531±11",
         "arena_rank": 9,
-        "arena_score": 1529,
-        "arena_margin": 10
+        "arena_score": 1531,
+        "arena_margin": 11,
+        "source": "Arena AI Coding Leaderboard",
+        "source_url": "https://arena.ai/leaderboard"
       }
     },
     "github_copilot": {
@@ -124,5 +150,20 @@
         "satisfaction_pct": 72.0
       }
     }
-  }
+  },
+  "source_url": "https://arena.ai/leaderboard",
+  "sources": [
+    {
+      "name": "Stack Overflow Developer Survey 2025",
+      "url": "https://survey.stackoverflow.co/2025/ai"
+    },
+    {
+      "name": "JetBrains AI Pulse 2026",
+      "url": "https://blog.jetbrains.com/research/2026/04/which-ai-coding-tools-do-developers-actually-use-at-work/"
+    },
+    {
+      "name": "Arena AI Coding Leaderboard",
+      "url": "https://arena.ai/leaderboard"
+    }
+  ]
 }

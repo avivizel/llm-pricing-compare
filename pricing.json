@@ -17,11 +17,14 @@
           "cache_hit": 1.0,
           "output": 50.0,
           "satisfaction": {
-            "summary": "CSAT 3.80/5, NSS +11.1, NPS 54 (Claude Code 91% CSAT)",
+            "summary": "Claude Code 91% CSAT, NPS 54, 18% work adoption (JetBrains AI Pulse)",
             "csat_5": 3.8,
             "nss": 11.1,
-            "nps": 54,
-            "source": "llms 2.pdf"
+            "nps": 54.0,
+            "usage_pct": 18.0,
+            "source": "JetBrains AI Pulse 2026",
+            "source_url": "https://blog.jetbrains.com/research/2026/04/which-ai-coding-tools-do-developers-actually-use-at-work/",
+            "satisfaction_pct": 91.0
           }
         },
         "Mythos 5": {
@@ -31,11 +34,14 @@
           "cache_hit": 1.0,
           "output": 50.0,
           "satisfaction": {
-            "summary": "CSAT 3.80/5, NSS +11.1, NPS 54 (Claude Code 91% CSAT)",
+            "summary": "Claude Code 91% CSAT, NPS 54, 18% work adoption (JetBrains AI Pulse)",
             "csat_5": 3.8,
             "nss": 11.1,
-            "nps": 54,
-            "source": "llms 2.pdf"
+            "nps": 54.0,
+            "usage_pct": 18.0,
+            "source": "JetBrains AI Pulse 2026",
+            "source_url": "https://blog.jetbrains.com/research/2026/04/which-ai-coding-tools-do-developers-actually-use-at-work/",
+            "satisfaction_pct": 91.0
           }
         },
         "Opus 4.8": {
@@ -45,11 +51,14 @@
           "cache_hit": 0.5,
           "output": 25.0,
           "satisfaction": {
-            "summary": "CSAT 3.80/5, NSS +11.1, NPS 54 (Claude Code 91% CSAT)",
+            "summary": "Claude Code 91% CSAT, NPS 54, 18% work adoption (JetBrains AI Pulse)",
             "csat_5": 3.8,
             "nss": 11.1,
-            "nps": 54,
-            "source": "llms 2.pdf"
+            "nps": 54.0,
+            "usage_pct": 18.0,
+            "source": "JetBrains AI Pulse 2026",
+            "source_url": "https://blog.jetbrains.com/research/2026/04/which-ai-coding-tools-do-developers-actually-use-at-work/",
+            "satisfaction_pct": 91.0
           }
         },
         "Opus 4.7": {
@@ -59,11 +68,14 @@
           "cache_hit": 0.5,
           "output": 25.0,
           "satisfaction": {
-            "summary": "CSAT 3.80/5, NSS +11.1, NPS 54 (Claude Code 91% CSAT)",
+            "summary": "Claude Code 91% CSAT, NPS 54, 18% work adoption (JetBrains AI Pulse)",
             "csat_5": 3.8,
             "nss": 11.1,
-            "nps": 54,
-            "source": "llms 2.pdf"
+            "nps": 54.0,
+            "usage_pct": 18.0,
+            "source": "JetBrains AI Pulse 2026",
+            "source_url": "https://blog.jetbrains.com/research/2026/04/which-ai-coding-tools-do-developers-actually-use-at-work/",
+            "satisfaction_pct": 91.0
           }
         },
         "Opus 4.6": {
@@ -73,11 +85,14 @@
           "cache_hit": 0.5,
           "output": 25.0,
           "satisfaction": {
-            "summary": "CSAT 3.80/5, NSS +11.1, NPS 54 (Claude Code 91% CSAT)",
+            "summary": "Claude Code 91% CSAT, NPS 54, 18% work adoption (JetBrains AI Pulse)",
             "csat_5": 3.8,
             "nss": 11.1,
-            "nps": 54,
-            "source": "llms 2.pdf"
+            "nps": 54.0,
+            "usage_pct": 18.0,
+            "source": "JetBrains AI Pulse 2026",
+            "source_url": "https://blog.jetbrains.com/research/2026/04/which-ai-coding-tools-do-developers-actually-use-at-work/",
+            "satisfaction_pct": 91.0
           }
         },
         "Opus 4.5": {
@@ -87,11 +102,14 @@
           "cache_hit": 0.5,
           "output": 25.0,
           "satisfaction": {
-            "summary": "CSAT 3.80/5, NSS +11.1, NPS 54 (Claude Code 91% CSAT)",
+            "summary": "Claude Code 91% CSAT, NPS 54, 18% work adoption (JetBrains AI Pulse)",
             "csat_5": 3.8,
             "nss": 11.1,
-            "nps": 54,
-            "source": "llms 2.pdf"
+            "nps": 54.0,
+            "usage_pct": 18.0,
+            "source": "JetBrains AI Pulse 2026",
+            "source_url": "https://blog.jetbrains.com/research/2026/04/which-ai-coding-tools-do-developers-actually-use-at-work/",
+            "satisfaction_pct": 91.0
           }
         },
         "Opus 4.1": {
@@ -101,11 +119,14 @@
           "cache_hit": 1.5,
           "output": 75.0,
           "satisfaction": {
-            "summary": "CSAT 3.80/5, NSS +11.1, NPS 54 (Claude Code 91% CSAT)",
+            "summary": "Claude Code 91% CSAT, NPS 54, 18% work adoption (JetBrains AI Pulse)",
             "csat_5": 3.8,
             "nss": 11.1,
-            "nps": 54,
-            "source": "llms 2.pdf"
+            "nps": 54.0,
+            "usage_pct": 18.0,
+            "source": "JetBrains AI Pulse 2026",
+            "source_url": "https://blog.jetbrains.com/research/2026/04/which-ai-coding-tools-do-developers-actually-use-at-work/",
+            "satisfaction_pct": 91.0
           }
         },
         "Opus 4": {
@@ -115,11 +136,14 @@
           "cache_hit": 1.5,
           "output": 75.0,
           "satisfaction": {
-            "summary": "CSAT 3.80/5, NSS +11.1, NPS 54 (Claude Code 91% CSAT)",
+            "summary": "Claude Code 91% CSAT, NPS 54, 18% work adoption (JetBrains AI Pulse)",
             "csat_5": 3.8,
             "nss": 11.1,
-            "nps": 54,
-            "source": "llms 2.pdf"
+            "nps": 54.0,
+            "usage_pct": 18.0,
+            "source": "JetBrains AI Pulse 2026",
+            "source_url": "https://blog.jetbrains.com/research/2026/04/which-ai-coding-tools-do-developers-actually-use-at-work/",
+            "satisfaction_pct": 91.0
           }
         },
         "Sonnet 4.6": {
@@ -129,11 +153,14 @@
           "cache_hit": 0.3,
           "output": 15.0,
           "satisfaction": {
-            "summary": "CSAT 3.80/5, NSS +11.1, NPS 54 (Claude Code 91% CSAT)",
+            "summary": "Claude Code 91% CSAT, NPS 54, 18% work adoption (JetBrains AI Pulse)",
             "csat_5": 3.8,
             "nss": 11.1,
-            "nps": 54,
-            "source": "llms 2.pdf"
+            "nps": 54.0,
+            "usage_pct": 18.0,
+            "source": "JetBrains AI Pulse 2026",
+            "source_url": "https://blog.jetbrains.com/research/2026/04/which-ai-coding-tools-do-developers-actually-use-at-work/",
+            "satisfaction_pct": 91.0
           }
         },
         "Sonnet 4.5": {
@@ -143,11 +170,14 @@
           "cache_hit": 0.3,
           "output": 15.0,
           "satisfaction": {
-            "summary": "CSAT 3.80/5, NSS +11.1, NPS 54 (Claude Code 91% CSAT)",
+            "summary": "Claude Code 91% CSAT, NPS 54, 18% work adoption (JetBrains AI Pulse)",
             "csat_5": 3.8,
             "nss": 11.1,
-            "nps": 54,
-            "source": "llms 2.pdf"
+            "nps": 54.0,
+            "usage_pct": 18.0,
+            "source": "JetBrains AI Pulse 2026",
+            "source_url": "https://blog.jetbrains.com/research/2026/04/which-ai-coding-tools-do-developers-actually-use-at-work/",
+            "satisfaction_pct": 91.0
           }
         },
         "Sonnet 4": {
@@ -157,11 +187,14 @@
           "cache_hit": 0.3,
           "output": 15.0,
           "satisfaction": {
-            "summary": "CSAT 3.80/5, NSS +11.1, NPS 54 (Claude Code 91% CSAT)",
+            "summary": "Claude Code 91% CSAT, NPS 54, 18% work adoption (JetBrains AI Pulse)",
             "csat_5": 3.8,
             "nss": 11.1,
-            "nps": 54,
-            "source": "llms 2.pdf"
+            "nps": 54.0,
+            "usage_pct": 18.0,
+            "source": "JetBrains AI Pulse 2026",
+            "source_url": "https://blog.jetbrains.com/research/2026/04/which-ai-coding-tools-do-developers-actually-use-at-work/",
+            "satisfaction_pct": 91.0
           }
         },
         "Haiku 4.5": {
@@ -171,11 +204,14 @@
           "cache_hit": 0.1,
           "output": 5.0,
           "satisfaction": {
-            "summary": "CSAT 3.80/5, NSS +11.1, NPS 54 (Claude Code 91% CSAT)",
+            "summary": "Claude Code 91% CSAT, NPS 54, 18% work adoption (JetBrains AI Pulse)",
             "csat_5": 3.8,
             "nss": 11.1,
-            "nps": 54,
-            "source": "llms 2.pdf"
+            "nps": 54.0,
+            "usage_pct": 18.0,
+            "source": "JetBrains AI Pulse 2026",
+            "source_url": "https://blog.jetbrains.com/research/2026/04/which-ai-coding-tools-do-developers-actually-use-at-work/",
+            "satisfaction_pct": 91.0
           }
         },
         "Haiku 3.5": {
@@ -185,11 +221,14 @@
           "cache_hit": 0.08,
           "output": 4.0,
           "satisfaction": {
-            "summary": "CSAT 3.80/5, NSS +11.1, NPS 54 (Claude Code 91% CSAT)",
+            "summary": "Claude Code 91% CSAT, NPS 54, 18% work adoption (JetBrains AI Pulse)",
             "csat_5": 3.8,
             "nss": 11.1,
-            "nps": 54,
-            "source": "llms 2.pdf"
+            "nps": 54.0,
+            "usage_pct": 18.0,
+            "source": "JetBrains AI Pulse 2026",
+            "source_url": "https://blog.jetbrains.com/research/2026/04/which-ai-coding-tools-do-developers-actually-use-at-work/",
+            "satisfaction_pct": 91.0
           }
         }
       },
@@ -203,10 +242,12 @@
           "cached_input": 0.5,
           "output": 30.0,
           "satisfaction": {
-            "summary": "CSAT 3.78/5, NSS +8.6",
+            "summary": "81.7% AI-agent usage (Stack Overflow survey)",
             "csat_5": 3.78,
             "nss": 8.6,
-            "source": "llms 2.pdf"
+            "usage_pct": 81.7,
+            "source": "Stack Overflow Developer Survey 2025",
+            "source_url": "https://survey.stackoverflow.co/2025/ai"
           }
         },
         "GPT-5.4": {
@@ -214,10 +255,12 @@
           "cached_input": 0.25,
           "output": 15.0,
           "satisfaction": {
-            "summary": "CSAT 3.78/5, NSS +8.6",
+            "summary": "81.7% AI-agent usage (Stack Overflow survey)",
             "csat_5": 3.78,
             "nss": 8.6,
-            "source": "llms 2.pdf"
+            "usage_pct": 81.7,
+            "source": "Stack Overflow Developer Survey 2025",
+            "source_url": "https://survey.stackoverflow.co/2025/ai"
           }
         },
         "GPT-5.4 mini": {
@@ -225,10 +268,12 @@
           "cached_input": 0.075,
           "output": 4.5,
           "satisfaction": {
-            "summary": "CSAT 3.78/5, NSS +8.6",
+            "summary": "81.7% AI-agent usage (Stack Overflow survey)",
             "csat_5": 3.78,
             "nss": 8.6,
-            "source": "llms 2.pdf"
+            "usage_pct": 81.7,
+            "source": "Stack Overflow Developer Survey 2025",
+            "source_url": "https://survey.stackoverflow.co/2025/ai"
           }
         }
       },
@@ -247,11 +292,12 @@
           "cache_storage": 0.15,
           "free_tier": true,
           "satisfaction": {
-            "summary": "CSAT 3.51/5, NSS −4.5 (47.4% AI-agent usage)",
+            "summary": "47.4% AI-agent usage (Stack Overflow survey)",
             "csat_5": 3.51,
             "nss": -4.5,
             "usage_pct": 47.4,
-            "source": "llms 2.pdf"
+            "source": "Stack Overflow Developer Survey 2025",
+            "source_url": "https://survey.stackoverflow.co/2025/ai"
           }
         },
         "Gemini 3.1 Flash-Lite": {
@@ -264,11 +310,12 @@
           "cache_storage": 1.0,
           "free_tier": true,
           "satisfaction": {
-            "summary": "CSAT 3.51/5, NSS −4.5 (47.4% AI-agent usage)",
+            "summary": "47.4% AI-agent usage (Stack Overflow survey)",
             "csat_5": 3.51,
             "nss": -4.5,
             "usage_pct": 47.4,
-            "source": "llms 2.pdf"
+            "source": "Stack Overflow Developer Survey 2025",
+            "source_url": "https://survey.stackoverflow.co/2025/ai"
           }
         },
         "Gemini 3.1 Pro": {
@@ -281,11 +328,12 @@
           "cache_storage": 4.5,
           "free_tier": false,
           "satisfaction": {
-            "summary": "CSAT 3.51/5, NSS −4.5 (47.4% AI-agent usage)",
+            "summary": "47.4% AI-agent usage (Stack Overflow survey)",
             "csat_5": 3.51,
             "nss": -4.5,
             "usage_pct": 47.4,
-            "source": "llms 2.pdf"
+            "source": "Stack Overflow Developer Survey 2025",
+            "source_url": "https://survey.stackoverflow.co/2025/ai"
           }
         }
       },
@@ -305,7 +353,8 @@
             "summary": "CSAT 3.78/5, NSS +12.5",
             "csat_5": 3.78,
             "nss": 12.5,
-            "source": "llms 2.pdf"
+            "source": "Stack Overflow Developer Survey 2025 + JetBrains AI Pulse 2026 + Arena AI Coding Leaderboard",
+            "source_url": "https://arena.ai/leaderboard"
           }
         },
         "DeepSeek V4 Pro": {
@@ -317,7 +366,8 @@
             "summary": "CSAT 3.78/5, NSS +12.5",
             "csat_5": 3.78,
             "nss": 12.5,
-            "source": "llms 2.pdf"
+            "source": "Stack Overflow Developer Survey 2025 + JetBrains AI Pulse 2026 + Arena AI Coding Leaderboard",
+            "source_url": "https://arena.ai/leaderboard"
           }
         }
       },
@@ -332,11 +382,12 @@
           "output": 2.0,
           "note": "Pricing needs verification - estimated",
           "satisfaction": {
-            "summary": "Arena rank #12, score 1526±18",
-            "arena_rank": 12,
-            "arena_score": 1526,
-            "arena_margin": 18,
-            "source": "llms 2.pdf"
+            "summary": "Arena rank #10, score 1531±11",
+            "arena_rank": 10,
+            "arena_score": 1531,
+            "arena_margin": 11,
+            "source": "Arena AI Coding Leaderboard",
+            "source_url": "https://arena.ai/leaderboard"
           }
         },
         "Qwen Coder": {
@@ -345,7 +396,8 @@
           "note": "Pricing needs verification - estimated for coding model",
           "satisfaction": {
             "summary": "No public CSAT",
-            "source": "llms 2.pdf"
+            "source": "Stack Overflow Developer Survey 2025 + JetBrains AI Pulse 2026 + Arena AI Coding Leaderboard",
+            "source_url": "https://arena.ai/leaderboard"
           }
         }
       },
@@ -360,10 +412,12 @@
           "output": 2.0,
           "note": "Pricing needs verification - estimated",
           "satisfaction": {
-            "summary": "Arena coding score 1510±8",
-            "arena_score": 1510,
-            "arena_margin": 8,
-            "source": "llms 2.pdf"
+            "summary": "Arena rank #12, score 1513±9",
+            "arena_score": 1513,
+            "arena_margin": 9,
+            "arena_rank": 12,
+            "source": "Arena AI Coding Leaderboard",
+            "source_url": "https://arena.ai/leaderboard"
           }
         },
         "Kimi K2 Code": {
@@ -372,7 +426,8 @@
           "note": "Pricing needs verification - estimated for coding variant",
           "satisfaction": {
             "summary": "No public CSAT",
-            "source": "llms 2.pdf"
+            "source": "Stack Overflow Developer Survey 2025 + JetBrains AI Pulse 2026 + Arena AI Coding Leaderboard",
+            "source_url": "https://arena.ai/leaderboard"
           }
         }
       },
@@ -391,7 +446,8 @@
             "summary": "CSAT 3.50/5, NSS 0.0",
             "csat_5": 3.5,
             "nss": 0.0,
-            "source": "llms 2.pdf"
+            "source": "Stack Overflow Developer Survey 2025 + JetBrains AI Pulse 2026 + Arena AI Coding Leaderboard",
+            "source_url": "https://arena.ai/leaderboard"
           }
         },
         "Grok-2 mini": {
@@ -403,7 +459,8 @@
             "summary": "CSAT 3.50/5, NSS 0.0",
             "csat_5": 3.5,
             "nss": 0.0,
-            "source": "llms 2.pdf"
+            "source": "Stack Overflow Developer Survey 2025 + JetBrains AI Pulse 2026 + Arena AI Coding Leaderboard",
+            "source_url": "https://arena.ai/leaderboard"
           }
         }
       },
@@ -421,7 +478,8 @@
             "summary": "CSAT 3.32/5, NSS 0.0 (small sample)",
             "csat_5": 3.32,
             "nss": 0.0,
-            "source": "llms 2.pdf"
+            "source": "Stack Overflow Developer Survey 2025 + JetBrains AI Pulse 2026 + Arena AI Coding Leaderboard",
+            "source_url": "https://arena.ai/leaderboard"
           }
         },
         "Codestral": {
@@ -432,7 +490,8 @@
             "summary": "CSAT 3.32/5, NSS 0.0 (small sample)",
             "csat_5": 3.32,
             "nss": 0.0,
-            "source": "llms 2.pdf"
+            "source": "Stack Overflow Developer Survey 2025 + JetBrains AI Pulse 2026 + Arena AI Coding Leaderboard",
+            "source_url": "https://arena.ai/leaderboard"
           }
         },
         "Mistral Small": {
@@ -443,7 +502,8 @@
             "summary": "CSAT 3.32/5, NSS 0.0 (small sample)",
             "csat_5": 3.32,
             "nss": 0.0,
-            "source": "llms 2.pdf"
+            "source": "Stack Overflow Developer Survey 2025 + JetBrains AI Pulse 2026 + Arena AI Coding Leaderboard",
+            "source_url": "https://arena.ai/leaderboard"
           }
         }
       },
@@ -460,7 +520,8 @@
           "note": "Fetched from IBM watsonx.ai pricing",
           "satisfaction": {
             "summary": "No public CSAT (enterprise / governed deployments)",
-            "source": "llms 2.pdf"
+            "source": "Stack Overflow Developer Survey 2025 + JetBrains AI Pulse 2026 + Arena AI Coding Leaderboard",
+            "source_url": "https://arena.ai/leaderboard"
           }
         },
         "Granite Vision 3.2 2B": {
@@ -470,7 +531,8 @@
           "note": "Fetched from IBM watsonx.ai pricing",
           "satisfaction": {
             "summary": "No public CSAT (enterprise / governed deployments)",
-            "source": "llms 2.pdf"
+            "source": "Stack Overflow Developer Survey 2025 + JetBrains AI Pulse 2026 + Arena AI Coding Leaderboard",
+            "source_url": "https://arena.ai/leaderboard"
           }
         },
         "Granite 3.2B Instruct (v3.1)": {
@@ -480,7 +542,8 @@
           "note": "Fetched from IBM watsonx.ai pricing",
           "satisfaction": {
             "summary": "No public CSAT (enterprise / governed deployments)",
-            "source": "llms 2.pdf"
+            "source": "Stack Overflow Developer Survey 2025 + JetBrains AI Pulse 2026 + Arena AI Coding Leaderboard",
+            "source_url": "https://arena.ai/leaderboard"
           }
         },
         "Granite Guardian 3 2B (V3.1) 1 (Deprecated)": {
@@ -490,7 +553,8 @@
           "note": "Fetched from IBM watsonx.ai pricing",
           "satisfaction": {
             "summary": "No public CSAT (enterprise / governed deployments)",
-            "source": "llms 2.pdf"
+            "source": "Stack Overflow Developer Survey 2025 + JetBrains AI Pulse 2026 + Arena AI Coding Leaderboard",
+            "source_url": "https://arena.ai/leaderboard"
           }
         },
         "Granite Guardian 3.8B (v3.1)": {
@@ -500,7 +564,8 @@
           "note": "Fetched from IBM watsonx.ai pricing",
           "satisfaction": {
             "summary": "No public CSAT (enterprise / governed deployments)",
-            "source": "llms 2.pdf"
+            "source": "Stack Overflow Developer Survey 2025 + JetBrains AI Pulse 2026 + Arena AI Coding Leaderboard",
+            "source_url": "https://arena.ai/leaderboard"
           }
         },
         "Granite Timeseries TTM R2": {
@@ -510,7 +575,8 @@
           "note": "Fetched from IBM watsonx.ai pricing",
           "satisfaction": {
             "summary": "No public CSAT (enterprise / governed deployments)",
-            "source": "llms 2.pdf"
+            "source": "Stack Overflow Developer Survey 2025 + JetBrains AI Pulse 2026 + Arena AI Coding Leaderboard",
+            "source_url": "https://arena.ai/leaderboard"
           }
         },
         "Granite 13B Instruct 1 (Deprecated)": {
@@ -520,7 +586,8 @@
           "note": "Fetched from IBM watsonx.ai pricing",
           "satisfaction": {
             "summary": "No public CSAT (enterprise / governed deployments)",
-            "source": "llms 2.pdf"
+            "source": "Stack Overflow Developer Survey 2025 + JetBrains AI Pulse 2026 + Arena AI Coding Leaderboard",
+            "source_url": "https://arena.ai/leaderboard"
           }
         },
         "Granite 3.8B Instruct (v3.1)": {
@@ -532,7 +599,8 @@
             "summary": "Arena coding 1352±20",
             "arena_score": 1352,
             "arena_margin": 20,
-            "source": "llms 2.pdf"
+            "source": "Stack Overflow Developer Survey 2025 + JetBrains AI Pulse 2026 + Arena AI Coding Leaderboard",
+            "source_url": "https://arena.ai/leaderboard"
           }
         },
         "Granite 8B Code Instruct": {
@@ -544,7 +612,8 @@
             "summary": "Arena coding 1352±20",
             "arena_score": 1352,
             "arena_margin": 20,
-            "source": "llms 2.pdf"
+            "source": "Stack Overflow Developer Survey 2025 + JetBrains AI Pulse 2026 + Arena AI Coding Leaderboard",
+            "source_url": "https://arena.ai/leaderboard"
           }
         },
         "Granite 3.2 8B Instruct": {
@@ -556,7 +625,8 @@
             "summary": "Arena coding 1352±20",
             "arena_score": 1352,
             "arena_margin": 20,
-            "source": "llms 2.pdf"
+            "source": "Stack Overflow Developer Survey 2025 + JetBrains AI Pulse 2026 + Arena AI Coding Leaderboard",
+            "source_url": "https://arena.ai/leaderboard"
           }
         },
         "Granite Guardian 3.8B": {
@@ -566,7 +636,8 @@
           "note": "Fetched from IBM watsonx.ai pricing",
           "satisfaction": {
             "summary": "No public CSAT (enterprise / governed deployments)",
-            "source": "llms 2.pdf"
+            "source": "Stack Overflow Developer Survey 2025 + JetBrains AI Pulse 2026 + Arena AI Coding Leaderboard",
+            "source_url": "https://arena.ai/leaderboard"
           }
         }
       },
@@ -584,7 +655,8 @@
             "summary": "CSAT 2.95/5, NSS −19.0 (small sample)",
             "csat_5": 2.95,
             "nss": -19.0,
-            "source": "llms 2.pdf"
+            "source": "Stack Overflow Developer Survey 2025 + JetBrains AI Pulse 2026 + Arena AI Coding Leaderboard",
+            "source_url": "https://arena.ai/leaderboard"
           }
         },
         "Llama 3.1 70B": {
@@ -595,7 +667,8 @@
             "summary": "CSAT 2.95/5, NSS −19.0 (small sample)",
             "csat_5": 2.95,
             "nss": -19.0,
-            "source": "llms 2.pdf"
+            "source": "Stack Overflow Developer Survey 2025 + JetBrains AI Pulse 2026 + Arena AI Coding Leaderboard",
+            "source_url": "https://arena.ai/leaderboard"
           }
         },
         "Llama 3.1 8B": {
@@ -606,7 +679,8 @@
             "summary": "CSAT 2.95/5, NSS −19.0 (small sample)",
             "csat_5": 2.95,
             "nss": -19.0,
-            "source": "llms 2.pdf"
+            "source": "Stack Overflow Developer Survey 2025 + JetBrains AI Pulse 2026 + Arena AI Coding Leaderboard",
+            "source_url": "https://arena.ai/leaderboard"
           }
         },
         "Code Llama 34B": {
@@ -617,7 +691,8 @@
             "summary": "CSAT 2.95/5, NSS −19.0 (small sample)",
             "csat_5": 2.95,
             "nss": -19.0,
-            "source": "llms 2.pdf"
+            "source": "Stack Overflow Developer Survey 2025 + JetBrains AI Pulse 2026 + Arena AI Coding Leaderboard",
+            "source_url": "https://arena.ai/leaderboard"
           }
         }
       },
@@ -632,11 +707,12 @@
           "output": 2.0,
           "note": "Pricing needs verification - estimated",
           "satisfaction": {
-            "summary": "Arena rank #9, score 1529±10",
+            "summary": "Arena rank #9, score 1531±11",
             "arena_rank": 9,
-            "arena_score": 1529,
-            "arena_margin": 10,
-            "source": "llms 2.pdf"
+            "arena_score": 1531,
+            "arena_margin": 11,
+            "source": "Arena AI Coding Leaderboard",
+            "source_url": "https://arena.ai/leaderboard"
           }
         },
         "CodeGeeX-4": {
@@ -645,7 +721,8 @@
           "note": "Code-specialized - pricing needs verification",
           "satisfaction": {
             "summary": "No public CSAT",
-            "source": "llms 2.pdf"
+            "source": "Stack Overflow Developer Survey 2025 + JetBrains AI Pulse 2026 + Arena AI Coding Leaderboard",
+            "source_url": "https://arena.ai/leaderboard"
           }
         }
       },
@@ -662,7 +739,8 @@
           "satisfaction": {
             "summary": "3.9% AI-agent usage (Stack Overflow survey)",
             "usage_pct": 3.9,
-            "source": "llms 2.pdf"
+            "source": "Stack Overflow Developer Survey 2025",
+            "source_url": "https://survey.stackoverflow.co/2025/ai"
           }
         }
       },
@@ -680,7 +758,8 @@
             "summary": "67.9% AI-agent usage, 72% developer satisfaction",
             "usage_pct": 67.9,
             "satisfaction_pct": 72.0,
-            "source": "llms 2.pdf"
+            "source": "Stack Overflow Developer Survey 2025 + JetBrains AI Pulse 2026 + Arena AI Coding Leaderboard",
+            "source_url": "https://arena.ai/leaderboard"
           }
         }
       },
@@ -697,7 +776,8 @@
           "satisfaction": {
             "summary": "18% work adoption (JetBrains AI Pulse); no model-level CSAT",
             "usage_pct": 18.0,
-            "source": "llms 2.pdf"
+            "source": "JetBrains AI Pulse 2026",
+            "source_url": "https://blog.jetbrains.com/research/2026/04/which-ai-coding-tools-do-developers-actually-use-at-work/"
           }
         }
       },
@@ -712,9 +792,10 @@
           "unit": "per user/month",
           "note": "Subscription-based pricing",
           "satisfaction": {
-            "summary": "5% AI-agent usage (Stack Overflow survey)",
+            "summary": "5.0% AI-agent usage (Stack Overflow survey)",
             "usage_pct": 5.0,
-            "source": "llms 2.pdf"
+            "source": "Stack Overflow Developer Survey 2025",
+            "source_url": "https://survey.stackoverflow.co/2025/ai"
           }
         },
         "Tabnine Enterprise": {
@@ -722,9 +803,10 @@
           "unit": "per user/month",
           "note": "Subscription-based pricing with self-hosting",
           "satisfaction": {
-            "summary": "5% AI-agent usage (Stack Overflow survey)",
+            "summary": "5.0% AI-agent usage (Stack Overflow survey)",
             "usage_pct": 5.0,
-            "source": "llms 2.pdf"
+            "source": "Stack Overflow Developer Survey 2025",
+            "source_url": "https://survey.stackoverflow.co/2025/ai"
           }
         }
       },
@@ -739,9 +821,10 @@
           "unit": "per user/month",
           "note": "Subscription-based pricing",
           "satisfaction": {
-            "summary": "5% AI-agent usage (Stack Overflow survey)",
+            "summary": "5.0% AI-agent usage (Stack Overflow survey)",
             "usage_pct": 5.0,
-            "source": "llms 2.pdf"
+            "source": "Stack Overflow Developer Survey 2025",
+            "source_url": "https://survey.stackoverflow.co/2025/ai"
           }
         }
       },
@@ -757,7 +840,8 @@
           "note": "Open source - pricing varies by hosting provider",
           "satisfaction": {
             "summary": "No broad CSAT found (open-source family)",
-            "source": "llms 2.pdf"
+            "source": "Stack Overflow Developer Survey 2025 + JetBrains AI Pulse 2026 + Arena AI Coding Leaderboard",
+            "source_url": "https://arena.ai/leaderboard"
           }
         },
         "StarCoder2 7B": {
@@ -766,7 +850,8 @@
           "note": "Open source - pricing varies by hosting provider",
           "satisfaction": {
             "summary": "No broad CSAT found (open-source family)",
-            "source": "llms 2.pdf"
+            "source": "Stack Overflow Developer Survey 2025 + JetBrains AI Pulse 2026 + Arena AI Coding Leaderboard",
+            "source_url": "https://arena.ai/leaderboard"
           }
         },
         "StarCoder2 3B": {
@@ -775,7 +860,8 @@
           "note": "Open source - pricing varies by hosting provider",
           "satisfaction": {
             "summary": "No broad CSAT found (open-source family)",
-            "source": "llms 2.pdf"
+            "source": "Stack Overflow Developer Survey 2025 + JetBrains AI Pulse 2026 + Arena AI Coding Leaderboard",
+            "source_url": "https://arena.ai/leaderboard"
           }
         }
       },
@@ -827,6 +913,20 @@
       "satisfaction_metrics": "CSAT (Customer Satisfaction), NSS (Net Satisfaction Score), NPS (Net Promoter Score)",
       "arena_coding": "Arena AI coding leaderboard rankings"
     },
-    "satisfaction_source": "llms 2.pdf"
+    "satisfaction_source": "Stack Overflow Developer Survey 2025 + JetBrains AI Pulse 2026 + Arena AI Coding Leaderboard",
+    "satisfaction_sources": [
+      {
+        "name": "Stack Overflow Developer Survey 2025",
+        "url": "https://survey.stackoverflow.co/2025/ai"
+      },
+      {
+        "name": "JetBrains AI Pulse 2026",
+        "url": "https://blog.jetbrains.com/research/2026/04/which-ai-coding-tools-do-developers-actually-use-at-work/"
+      },
+      {
+        "name": "Arena AI Coding Leaderboard",
+        "url": "https://arena.ai/leaderboard"
+      }
+    ]
   }
 }

@@ -33,11 +33,19 @@ claude-code-cost-analysis/
 ├── tests/
 │   ├── __init__.py              # Test package initialization
 │   ├── conftest.py              # Shared fixtures and configuration
+│   ├── test_api_models.py       # Unit tests for api_models.py
+│   ├── test_api_models_endpoint.py  # GET /api/models HTTP tests
 │   ├── test_base.py             # Tests for fetchers/base.py
 │   ├── test_claude_fetcher.py   # Tests for fetchers/claude_fetcher.py
 │   ├── test_openai_fetcher.py   # Tests for fetchers/openai_fetcher.py
 │   ├── test_gemini_fetcher.py   # Tests for fetchers/gemini_fetcher.py
-│   └── test_update_pricing.py   # Tests for update_pricing.py
+│   ├── test_update_pricing.py   # Tests for update_pricing.py
+│   └── frontend/
+│       └── pricing-ui.test.js   # Vitest tests for pricing-ui.js
+├── api_models.py                # GET /api/models response builder
+├── pricing-ui.js                # Extracted load/render UI helpers
+├── package.json                 # Vitest frontend test runner
+├── vitest.config.js
 ├── pytest.ini                   # Pytest configuration
 ├── requirements-test.txt        # Test dependencies
 └── README_TESTS.md             # This file
@@ -67,6 +75,40 @@ pytest 7.4.0 (or higher)
 ```
 
 ## 🚀 Running Tests
+
+### Vertical slice (pricing API + UI states)
+
+This repo maps a generic requests/table vertical slice to the cost calculator:
+
+| Generic check | This repo |
+|---|---|
+| `GET /api/requests` | `GET /api/models` — flattened vendor/model rows from `pricing.json` |
+| Response shape | `{ models: [...], count, last_updated }` |
+| Empty database | `vendors: {}` → `models: []` |
+| Database error | Missing/corrupt JSON → HTTP 500 with `{ error, models: [], count: 0 }` |
+| Frontend table | Cost chart rows (`.chart-row`) + provider dropdown |
+| Loading / empty / error | See `pricing-ui.js` and `tests/frontend/pricing-ui.test.js` |
+
+**Backend only:**
+
+```bash
+python -m pytest tests/test_api_models.py tests/test_api_models_endpoint.py -v
+```
+
+**Frontend only:**
+
+```bash
+npm install
+npm test
+```
+
+**Both stacks:**
+
+```bash
+pip install -r requirements-test.txt
+python -m pytest tests/ -q
+npm install && npm test
+```
 
 ### Run All Tests
 
