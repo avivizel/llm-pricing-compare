@@ -1,0 +1,128 @@
+{
+  "source": "llms 2.pdf",
+  "updated": "2026-06-20",
+  "vendor_defaults": {
+    "claude": {
+      "summary": "CSAT 3.80/5, NSS +11.1, NPS 54 (Claude Code 91% CSAT)",
+      "csat_5": 3.8,
+      "nss": 11.1,
+      "nps": 54
+    },
+    "openai": {
+      "summary": "CSAT 3.78/5, NSS +8.6",
+      "csat_5": 3.78,
+      "nss": 8.6
+    },
+    "gemini": {
+      "summary": "CSAT 3.51/5, NSS −4.5 (47.4% AI-agent usage)",
+      "csat_5": 3.51,
+      "nss": -4.5,
+      "usage_pct": 47.4
+    },
+    "ibm_granite": {
+      "summary": "No public CSAT (enterprise / governed deployments)"
+    },
+    "deepseek": {
+      "summary": "CSAT 3.78/5, NSS +12.5",
+      "csat_5": 3.78,
+      "nss": 12.5
+    },
+    "qwen": {
+      "summary": "No public CSAT"
+    },
+    "kimi": {
+      "summary": "No public CSAT"
+    },
+    "grok": {
+      "summary": "CSAT 3.50/5, NSS 0.0",
+      "csat_5": 3.5,
+      "nss": 0.0
+    },
+    "mistral": {
+      "summary": "CSAT 3.32/5, NSS 0.0 (small sample)",
+      "csat_5": 3.32,
+      "nss": 0.0
+    },
+    "meta_llama": {
+      "summary": "CSAT 2.95/5, NSS −19.0 (small sample)",
+      "csat_5": 2.95,
+      "nss": -19.0
+    },
+    "glm": {
+      "summary": "No public CSAT"
+    },
+    "cursor": {
+      "summary": "18% work adoption (JetBrains AI Pulse); no model-level CSAT",
+      "usage_pct": 18.0
+    },
+    "github_copilot": {
+      "summary": "67.9% AI-agent usage, 72% developer satisfaction",
+      "usage_pct": 67.9,
+      "satisfaction_pct": 72.0
+    },
+    "amazon_q": {
+      "summary": "3.9% AI-agent usage (Stack Overflow survey)",
+      "usage_pct": 3.9
+    },
+    "tabnine": {
+      "summary": "5% AI-agent usage (Stack Overflow survey)",
+      "usage_pct": 5.0
+    },
+    "replit": {
+      "summary": "5% AI-agent usage (Stack Overflow survey)",
+      "usage_pct": 5.0
+    },
+    "bigcode": {
+      "summary": "No broad CSAT found (open-source family)"
+    }
+  },
+  "model_overrides": {
+    "ibm_granite": {
+      "Granite 8B Code Instruct": {
+        "summary": "Arena coding 1352±20",
+        "arena_score": 1352,
+        "arena_margin": 20
+      },
+      "Granite 3.2 8B Instruct": {
+        "summary": "Arena coding 1352±20",
+        "arena_score": 1352,
+        "arena_margin": 20
+      },
+      "Granite 3.8B Instruct (v3.1)": {
+        "summary": "Arena coding 1352±20",
+        "arena_score": 1352,
+        "arena_margin": 20
+      }
+    },
+    "qwen": {
+      "Qwen3.7 Max Preview": {
+        "summary": "Arena rank #12, score 1526±18",
+        "arena_rank": 12,
+        "arena_score": 1526,
+        "arena_margin": 18
+      }
+    },
+    "kimi": {
+      "Kimi K2.6": {
+        "summary": "Arena coding score 1510±8",
+        "arena_score": 1510,
+        "arena_margin": 8
+      }
+    },
+    "glm": {
+      "GLM 5.1": {
+        "summary": "Arena rank #9, score 1529±10",
+        "arena_rank": 9,
+        "arena_score": 1529,
+        "arena_margin": 10
+      }
+    },
+    "github_copilot": {
+      "Copilot Individual": {
+        "summary": "67.9% AI-agent usage, 72% developer satisfaction",
+        "usage_pct": 67.9,
+        "satisfaction_pct": 72.0
+      }
+    }
+  }
+}

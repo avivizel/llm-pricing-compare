@@ -216,7 +216,7 @@ class TestParsePrice:
         ("$0.50", 0.50),
         
         # With text suffixes
-        ("$2.50 / 1M tokens", 2.501),  # Regex extracts "2501" from "$2.50 / 1M"
+        ("$2.50 / 1M tokens", 2.50),
         ("$3.00 / MTok", 3.00),
         ("$15.00 per million tokens", 15.00),
         
@@ -637,6 +637,6 @@ class TestBaseIntegration:
         assert result is not None
         assert "models" in result
         assert "test-model" in result["models"]
-        assert result["models"]["test-model"]["price"] == 2.501  # Regex extracts "2501"
+        assert result["models"]["test-model"]["price"] == 2.50
 
 # Made with Bob

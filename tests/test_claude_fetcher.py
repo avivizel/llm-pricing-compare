@@ -183,7 +183,7 @@ class TestFetchClaudePricing:
         fetch_claude_pricing(verbose=False)
         
         mock_fetch.assert_called_once_with(CLAUDE_PRICING_URL)
-        assert CLAUDE_PRICING_URL == "https://www.anthropic.com/pricing"
+        assert CLAUDE_PRICING_URL == "https://docs.anthropic.com/en/docs/build-with-claude/prompt-caching"
     
     @pytest.mark.unit
     def test_fetch_returns_dict_when_successful(self, monkeypatch, sample_claude_pricing):
@@ -406,7 +406,7 @@ class TestClaudeFetcherNetwork:
     def test_fetch_real_url_structure(self):
         """Test that the URL constant is properly formatted."""
         assert CLAUDE_PRICING_URL.startswith("https://")
-        assert "anthropic.com" in CLAUDE_PRICING_URL
-        assert "pricing" in CLAUDE_PRICING_URL
+        assert "docs.anthropic.com" in CLAUDE_PRICING_URL
+        assert "prompt-caching" in CLAUDE_PRICING_URL
 
 # Made with Bob

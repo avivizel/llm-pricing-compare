@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Claude API Cost Calculator</title>
+    <title>AI LLM Cost Calculator</title>
     <style>
         * {
             margin: 0;
@@ -15,377 +15,170 @@
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             min-height: 100vh;
-            padding: 20px;
             display: flex;
             justify-content: center;
             align-items: center;
+            padding: 20px;
         }
 
         .container {
             background: white;
-            border-radius: 16px;
+            border-radius: 20px;
             box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
-            max-width: 800px;
+            max-width: 900px;
             width: 100%;
-            padding: 40px;
+            padding: 60px 40px;
+            text-align: center;
         }
 
         h1 {
             color: #333;
-            margin-bottom: 10px;
-            font-size: 28px;
+            font-size: 48px;
+            margin-bottom: 20px;
         }
 
         .subtitle {
             color: #666;
-            margin-bottom: 30px;
-            font-size: 14px;
+            font-size: 20px;
+            margin-bottom: 50px;
+            line-height: 1.6;
         }
 
-        .form-group {
-            margin-bottom: 25px;
+        .calculator-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-top: 40px;
         }
 
-        label {
-            display: block;
-            margin-bottom: 8px;
+        .calculator-card {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border-radius: 16px;
+            padding: 40px 30px;
+            text-decoration: none;
             color: #333;
-            font-weight: 600;
-            font-size: 14px;
+            transition: transform 0.3s, box-shadow 0.3s;
+            border: 3px solid transparent;
         }
 
-        select, input {
-            width: 100%;
-            padding: 12px;
-            border: 2px solid #e0e0e0;
-            border-radius: 8px;
-            font-size: 16px;
-            transition: border-color 0.3s;
-        }
-
-        select:focus, input:focus {
-            outline: none;
+        .calculator-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
             border-color: #667eea;
         }
 
-        .input-hint {
-            font-size: 12px;
-            color: #999;
-            margin-top: 5px;
-        }
-
-        button {
-            width: 100%;
-            padding: 14px;
+        .calculator-card.featured {
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             color: white;
-            border: none;
-            border-radius: 8px;
+        }
+
+        .calculator-card h2 {
+            font-size: 28px;
+            margin-bottom: 15px;
+        }
+
+        .calculator-card p {
             font-size: 16px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: transform 0.2s, box-shadow 0.2s;
-        }
-
-        button:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
-        }
-
-        button:active {
-            transform: translateY(0);
-        }
-
-        .result {
-            margin-top: 30px;
-            padding: 25px;
-            background: #f8f9fa;
-            border-radius: 12px;
-            border-left: 4px solid #667eea;
-            display: none;
-        }
-
-        .result.show {
-            display: block;
-            animation: slideIn 0.3s ease-out;
-        }
-
-        @keyframes slideIn {
-            from {
-                opacity: 0;
-                transform: translateY(20px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        .result h2 {
-            color: #333;
-            margin-bottom: 20px;
-            font-size: 20px;
-        }
-
-        .result-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 15px;
-            margin-bottom: 20px;
-        }
-
-        .result-item {
-            background: white;
-            padding: 15px;
-            border-radius: 8px;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-        }
-
-        .result-label {
-            font-size: 12px;
-            color: #666;
-            margin-bottom: 5px;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-
-        .result-value {
-            font-size: 18px;
-            color: #333;
-            font-weight: 600;
-        }
-
-        .total-cost {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            padding: 20px;
-            border-radius: 8px;
-            text-align: center;
-            margin-top: 20px;
-        }
-
-        .total-cost .label {
-            font-size: 14px;
+            line-height: 1.6;
             opacity: 0.9;
-            margin-bottom: 5px;
         }
 
-        .total-cost .value {
-            font-size: 36px;
-            font-weight: 700;
-        }
-
-        .breakdown {
-            margin-top: 20px;
-            padding-top: 20px;
-            border-top: 2px solid #e0e0e0;
-        }
-
-        .breakdown-item {
-            display: flex;
-            justify-content: space-between;
-            padding: 10px 0;
-            border-bottom: 1px solid #f0f0f0;
-        }
-
-        .breakdown-item:last-child {
-            border-bottom: none;
-        }
-
-        .breakdown-label {
-            color: #666;
-        }
-
-        .breakdown-value {
-            color: #333;
+        .badge {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
             font-weight: 600;
+            margin-top: 15px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .featured .badge {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .icon {
+            font-size: 48px;
+            margin-bottom: 20px;
+        }
+
+        .footer {
+            margin-top: 50px;
+            padding-top: 30px;
+            border-top: 2px solid #e0e0e0;
+            color: #666;
+            font-size: 14px;
+        }
+
+        .footer a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .footer a:hover {
+            text-decoration: underline;
         }
     </style>
 </head>
 <body>
     <div class="container">
-        <h1>🤖 Claude API Cost Calculator</h1>
-        <p class="subtitle">Calculate the cost for 1M tokens in a Claude coding job</p>
+        <h1>🤖 AI LLM Cost Calculator</h1>
+        <p class="subtitle">
+            Calculate and compare costs for AI API usage across multiple providers.<br>
+            Choose your calculator below to get started.
+        </p>
 
-        <form id="calculatorForm">
-            <div class="form-group">
-                <label for="model">Select Model</label>
-                <select id="model" required>
-                    <option value="Opus 4.7">Claude Opus 4.7</option>
-                    <option value="Opus 4.6">Claude Opus 4.6</option>
-                    <option value="Opus 4.5">Claude Opus 4.5</option>
-                    <option value="Opus 4.1">Claude Opus 4.1</option>
-                    <option value="Opus 4">Claude Opus 4</option>
-                    <option value="Sonnet 4.6">Claude Sonnet 4.6</option>
-                    <option value="Sonnet 4.5">Claude Sonnet 4.5</option>
-                    <option value="Sonnet 4" selected>Claude Sonnet 4 (Default)</option>
-                    <option value="Sonnet 3.7 (deprecated)">Claude Sonnet 3.7 (deprecated)</option>
-                    <option value="Haiku 4.5">Claude Haiku 4.5</option>
-                    <option value="Haiku 3.5">Claude Haiku 3.5</option>
-                    <option value="Opus 3 (deprecated)">Claude Opus 3 (deprecated)</option>
-                    <option value="Haiku 3">Claude Haiku 3</option>
-                </select>
-            </div>
+        <div class="calculator-options">
+            <a href="index-all-vendors.html" class="calculator-card featured">
+                <div class="icon">🌐</div>
+                <h2>All Vendors Calculator</h2>
+                <p>
+                    Compare costs across 17+ AI providers including Claude, OpenAI, DeepSeek, Gemini, Mistral, and more.
+                </p>
+                <div class="badge">✨ New & Recommended</div>
+            </a>
 
-            <div class="form-group">
-                <label for="cacheHitRate">Cache Hit Rate (%)</label>
-                <input type="number" id="cacheHitRate" min="0" max="100" value="75" required>
-                <div class="input-hint">Default: 75% - Percentage of input tokens that are cache hits</div>
-            </div>
+            <a href="index-multi-vendor.html" class="calculator-card">
+                <div class="icon">🔀</div>
+                <h2>Multi-Vendor Calculator</h2>
+                <p>
+                    Original multi-vendor calculator supporting Claude, OpenAI, and Google Gemini.
+                </p>
+                <div class="badge">Classic Version</div>
+            </a>
+        </div>
 
-            <div class="form-group">
-                <label for="inputOutputRatio">Input:Output Ratio</label>
-                <input type="number" id="inputOutputRatio" min="1" value="80" required>
-                <div class="input-hint">Default: 80:1 - For example, 80 means 80 input tokens for every 1 output token</div>
-            </div>
-
-            <div class="form-group">
-                <label for="cacheDuration">Cache Write Duration</label>
-                <select id="cacheDuration" required>
-                    <option value="5m">5 minutes (short sessions)</option>
-                    <option value="1h" selected>1 hour (default - longer sessions)</option>
-                </select>
-                <div class="input-hint">Default: 1h - Choose based on your session duration</div>
-            </div>
-
-            <button type="submit">Calculate Cost</button>
-        </form>
-
-        <div id="result" class="result">
-            <h2>💰 Cost Calculation Result</h2>
-            
-            <div class="result-grid">
-                <div class="result-item">
-                    <div class="result-label">Total Tokens</div>
-                    <div class="result-value">1,000,000</div>
-                </div>
-                <div class="result-item">
-                    <div class="result-label">Output Tokens</div>
-                    <div class="result-value" id="outputTokens">-</div>
-                </div>
-                <div class="result-item">
-                    <div class="result-label">Input Tokens</div>
-                    <div class="result-value" id="inputTokens">-</div>
-                </div>
-                <div class="result-item">
-                    <div class="result-label">Cache Hits</div>
-                    <div class="result-value" id="cacheHits">-</div>
-                </div>
-                <div class="result-item">
-                    <div class="result-label">Cache Writes</div>
-                    <div class="result-value" id="cacheWrites">-</div>
-                </div>
-            </div>
-
-            <div class="breakdown">
-                <h3 style="margin-bottom: 15px; color: #333;">Cost Breakdown</h3>
-                <div class="breakdown-item">
-                    <span class="breakdown-label">Output Cost</span>
-                    <span class="breakdown-value" id="outputCost">$0.00</span>
-                </div>
-                <div class="breakdown-item">
-                    <span class="breakdown-label">Cache Hit Cost</span>
-                    <span class="breakdown-value" id="cacheHitCost">$0.00</span>
-                </div>
-                <div class="breakdown-item">
-                    <span class="breakdown-label">Cache Write Cost</span>
-                    <span class="breakdown-value" id="cacheWriteCost">$0.00</span>
-                </div>
-            </div>
-
-            <div class="total-cost">
-                <div class="label">Total Cost for 1M Tokens</div>
-                <div class="value" id="totalCost">$0.00</div>
-            </div>
+        <div class="footer">
+            <p>
+                <strong>Features:</strong> Token-based pricing • Cache optimization • Subscription models • Satisfaction ratings
+            </p>
+            <p style="margin-top: 15px;">
+                📊 Pricing data last updated: <span id="lastUpdated">Loading...</span>
+            </p>
+            <p style="margin-top: 10px;">
+                <a href="https://github.com/yourusername/claude-cost-analysis" target="_blank">View on GitHub</a> •
+                <a href="PRICING_UPDATE_GUIDE.md" target="_blank">Update Guide</a> •
+                <a href="README.md" target="_blank">Documentation</a>
+            </p>
         </div>
     </div>
 
     <script>
-        // Model pricing data (per MTok)
-        const MODEL_PRICING = {
-            'Opus 4.7': { base_input: 5.00, cache_write_5m: 6.25, cache_write_1h: 10.00, cache_hit: 0.50, output: 25.00 },
-            'Opus 4.6': { base_input: 5.00, cache_write_5m: 6.25, cache_write_1h: 10.00, cache_hit: 0.50, output: 25.00 },
-            'Opus 4.5': { base_input: 5.00, cache_write_5m: 6.25, cache_write_1h: 10.00, cache_hit: 0.50, output: 25.00 },
-            'Opus 4.1': { base_input: 15.00, cache_write_5m: 18.75, cache_write_1h: 30.00, cache_hit: 1.50, output: 75.00 },
-            'Opus 4': { base_input: 15.00, cache_write_5m: 18.75, cache_write_1h: 30.00, cache_hit: 1.50, output: 75.00 },
-            'Sonnet 4.6': { base_input: 3.00, cache_write_5m: 3.75, cache_write_1h: 6.00, cache_hit: 0.30, output: 15.00 },
-            'Sonnet 4.5': { base_input: 3.00, cache_write_5m: 3.75, cache_write_1h: 6.00, cache_hit: 0.30, output: 15.00 },
-            'Sonnet 4': { base_input: 3.00, cache_write_5m: 3.75, cache_write_1h: 6.00, cache_hit: 0.30, output: 15.00 },
-            'Sonnet 3.7 (deprecated)': { base_input: 3.00, cache_write_5m: 3.75, cache_write_1h: 6.00, cache_hit: 0.30, output: 15.00 },
-            'Haiku 4.5': { base_input: 1.00, cache_write_5m: 1.25, cache_write_1h: 2.00, cache_hit: 0.10, output: 5.00 },
-            'Haiku 3.5': { base_input: 0.80, cache_write_5m: 1.00, cache_write_1h: 1.60, cache_hit: 0.08, output: 4.00 },
-            'Opus 3 (deprecated)': { base_input: 15.00, cache_write_5m: 18.75, cache_write_1h: 30.00, cache_hit: 1.50, output: 75.00 },
-            'Haiku 3': { base_input: 0.25, cache_write_5m: 0.30, cache_write_1h: 0.50, cache_hit: 0.03, output: 1.25 }
-        };
-
-        const TOTAL_TOKENS = 1000000;
-
-        function formatNumber(num) {
-            return num.toLocaleString();
-        }
-
-        function formatCurrency(num) {
-            return '$' + num.toFixed(4);
-        }
-
-        function calculateCost(totalTokens, inputOutputRatio, cacheHitRate, pricing, cacheDuration = '1h') {
-            // Calculate output and input tokens
-            const outputTokens = totalTokens / (inputOutputRatio + 1);
-            const inputTokens = totalTokens - outputTokens;
-
-            // Calculate cache hits and writes
-            const cacheHits = inputTokens * cacheHitRate;
-            const cacheWrites = inputTokens * (1 - cacheHitRate);
-
-            // Select cache write price based on duration
-            const cacheWritePriceKey = `cache_write_${cacheDuration}`;
-            const cacheWritePrice = pricing[cacheWritePriceKey];
-
-            // Calculate costs (convert to millions for MTok pricing)
-            const outputCost = (outputTokens / 1000000) * pricing.output;
-            const cacheHitCost = (cacheHits / 1000000) * pricing.cache_hit;
-            const cacheWriteCost = (cacheWrites / 1000000) * cacheWritePrice;
-            const totalCost = outputCost + cacheHitCost + cacheWriteCost;
-
-            return {
-                outputTokens: Math.round(outputTokens),
-                inputTokens: Math.round(inputTokens),
-                cacheHits: Math.round(cacheHits),
-                cacheWrites: Math.round(cacheWrites),
-                outputCost,
-                cacheHitCost,
-                cacheWriteCost,
-                totalCost
-            };
-        }
-
-        document.getElementById('calculatorForm').addEventListener('submit', function(e) {
-            e.preventDefault();
-
-            const model = document.getElementById('model').value;
-            const cacheHitRate = parseFloat(document.getElementById('cacheHitRate').value) / 100;
-            const inputOutputRatio = parseInt(document.getElementById('inputOutputRatio').value);
-            const cacheDuration = document.getElementById('cacheDuration').value;
-
-            const pricing = MODEL_PRICING[model];
-            const result = calculateCost(TOTAL_TOKENS, inputOutputRatio, cacheHitRate, pricing, cacheDuration);
-
-            // Update result display
-            document.getElementById('outputTokens').textContent = formatNumber(result.outputTokens);
-            document.getElementById('inputTokens').textContent = formatNumber(result.inputTokens);
-            document.getElementById('cacheHits').textContent = formatNumber(result.cacheHits);
-            document.getElementById('cacheWrites').textContent = formatNumber(result.cacheWrites);
-            document.getElementById('outputCost').textContent = formatCurrency(result.outputCost);
-            document.getElementById('cacheHitCost').textContent = formatCurrency(result.cacheHitCost);
-            document.getElementById('cacheWriteCost').textContent = formatCurrency(result.cacheWriteCost);
-            document.getElementById('totalCost').textContent = formatCurrency(result.totalCost);
-
-            // Show result
-            document.getElementById('result').classList.add('show');
-
-            // Scroll to result
-            document.getElementById('result').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-        });
+        // Load pricing data to show last updated date
+        fetch('pricing.json')
+            .then(response => response.json())
+            .then(data => {
+                if (data.last_updated) {
+                    const date = new Date(data.last_updated);
+                    document.getElementById('lastUpdated').textContent = date.toLocaleDateString() + ' ' + date.toLocaleTimeString();
+                }
+            })
+            .catch(error => {
+                document.getElementById('lastUpdated').textContent = 'Unknown';
+            });
     </script>
 </body>
 </html>

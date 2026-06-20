@@ -80,11 +80,14 @@ class TestSavePricing:
         update_pricing.save_pricing(sample_pricing_json, temp_pricing_file, verbose=False)
         
         assert temp_pricing_file.exists()
-        
+
         with open(temp_pricing_file, 'r', encoding='utf-8') as f:
             saved_data = json.load(f)
-        
-        assert saved_data == sample_pricing_json
+
+        assert saved_data["vendors"]["claude"]["provider_name"] == "Anthropic"
+        assert len(saved_data["vendors"]["claude"]["models"]) == len(
+            sample_pricing_json["vendors"]["claude"]["models"]
+        )
     
     @pytest.mark.unit
     def test_save_pricing_overwrites_existing(self, temp_pricing_file):
@@ -100,9 +103,10 @@ class TestSavePricing:
         
         with open(temp_pricing_file, 'r', encoding='utf-8') as f:
             saved_data = json.load(f)
-        
-        assert saved_data == new_data
+
+        assert saved_data["test"] == "new"
         assert saved_data != initial_data
+        assert saved_data["notes"]["satisfaction_source"] == "llms 2.pdf"
     
     @pytest.mark.unit
     def test_save_pricing_with_unicode(self, temp_pricing_file):
@@ -241,7 +245,7 @@ class TestUpdateVendorPricing:
         
         captured = capsys.readouterr()
         assert "Fetching CLAUDE pricing" in captured.out
-        assert "Successfully fetched" in captured.out
+        assert "Models fetched" in captured.out
 
 
 # ============================================================================
@@ -305,16 +309,24 @@ class TestMain:
         """Test main function when all fetches fail."""
         test_args = ['update_pricing.py', '--output', str(temp_pricing_file)]
         monkeypatch.setattr('sys.argv', test_args)
-        
-        # Mock all fetchers to return None
-        monkeypatch.setattr("update_pricing.fetch_claude_pricing", Mock(return_value=None))
-        monkeypatch.setattr("update_pricing.fetch_openai_pricing", Mock(return_value=None))
-        monkeypatch.setattr("update_pricing.fetch_gemini_pricing", Mock(return_value=None))
-        
+
+        for fetcher_name in [
+            "fetch_claude_pricing",
+            "fetch_openai_pricing",
+            "fetch_gemini_pricing",
+            "fetch_deepseek_pricing",
+            "fetch_github_copilot_pricing",
+            "fetch_cursor_pricing",
+            "fetch_tabnine_pricing",
+            "fetch_replit_pricing",
+            "fetch_amazon_q_pricing",
+            "fetch_ibm_granite_pricing",
+        ]:
+            monkeypatch.setattr(f"update_pricing.{fetcher_name}", Mock(return_value=None))
+
         with pytest.raises(SystemExit) as exc_info:
             update_pricing.main()
-        
-        # Should exit with error code
+
         assert exc_info.value.code == 1
     
     @pytest.mark.integration
@@ -439,20 +451,28 @@ class TestUpdatePricingEdgeCases:
         # Mock: Claude succeeds, others fail
         monkeypatch.setattr("update_pricing.fetch_claude_pricing", 
                            Mock(return_value=sample_claude_pricing))
-        monkeypatch.setattr("update_pricing.fetch_openai_pricing", 
-                           Mock(return_value=None))
-        monkeypatch.setattr("update_pricing.fetch_gemini_pricing", 
-                           Mock(return_value=None))
-        
+        for fetcher_name in [
+            "fetch_openai_pricing",
+            "fetch_gemini_pricing",
+            "fetch_deepseek_pricing",
+            "fetch_github_copilot_pricing",
+            "fetch_cursor_pricing",
+            "fetch_tabnine_pricing",
+            "fetch_replit_pricing",
+            "fetch_amazon_q_pricing",
+            "fetch_ibm_granite_pricing",
+        ]:
+            monkeypatch.setattr(f"update_pricing.{fetcher_name}", Mock(return_value=None))
+
         with pytest.raises(SystemExit):
             update_pricing.main()
-        
+
         with open(temp_pricing_file, 'r', encoding='utf-8') as f:
             saved_data = json.load(f)
-        
+
         summary = saved_data["update_summary"]
-        assert summary["vendors_attempted"] == 3
+        assert summary["vendors_attempted"] == 10
         assert summary["vendors_successful"] == 1
-        assert summary["vendors_failed"] == 2
+        assert summary["vendors_failed"] == 9
 
 # Made with Bob

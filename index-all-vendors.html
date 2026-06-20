@@ -1,0 +1,981 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI LLM Cost Calculator - Multi-Vendor</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 12px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 1320px;
+            width: 100%;
+            min-height: calc(100vh - 24px);
+            margin: 0 auto;
+            padding: 20px 24px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .page-header {
+            flex-shrink: 0;
+            margin-bottom: 16px;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 4px;
+            font-size: 24px;
+        }
+
+        .subtitle {
+            color: #666;
+            font-size: 13px;
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 340px;
+            gap: 20px;
+            flex: 1;
+            min-height: 420px;
+            align-items: stretch;
+        }
+
+        .calculator-panel {
+            min-height: 0;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+
+        .form-group {
+            margin-bottom: 14px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 4px;
+            color: #333;
+            font-weight: 600;
+            font-size: 12px;
+        }
+
+        select, input {
+            width: 100%;
+            padding: 8px 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        select:focus, input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .input-hint {
+            font-size: 11px;
+            color: #999;
+            margin-top: 3px;
+        }
+
+        button {
+            width: 100%;
+            padding: 10px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 16px rgba(102, 126, 234, 0.35);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .result-panel {
+            display: flex;
+            flex-direction: column;
+            background: #f8f9fa;
+            border-radius: 12px;
+            border: 2px solid #e8ebf0;
+            padding: 16px;
+            min-height: 0;
+            overflow-y: auto;
+        }
+
+        .result-panel h2 {
+            color: #333;
+            margin-bottom: 12px;
+            font-size: 16px;
+            flex-shrink: 0;
+        }
+
+        .result-selection {
+            font-size: 12px;
+            color: #555;
+            background: white;
+            border-radius: 8px;
+            padding: 10px;
+            margin-bottom: 12px;
+            line-height: 1.5;
+            flex-shrink: 0;
+        }
+
+        .result-selection strong {
+            color: #333;
+        }
+
+        .result-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 12px;
+            flex-shrink: 0;
+        }
+
+        .result-item {
+            background: white;
+            padding: 10px;
+            border-radius: 8px;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+        }
+
+        .result-label {
+            font-size: 10px;
+            color: #666;
+            margin-bottom: 3px;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+
+        .result-value {
+            font-size: 15px;
+            color: #333;
+            font-weight: 600;
+        }
+
+        .total-cost {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 16px;
+            border-radius: 8px;
+            text-align: center;
+            flex-shrink: 0;
+        }
+
+        .total-cost .label {
+            font-size: 11px;
+            opacity: 0.9;
+            margin-bottom: 4px;
+        }
+
+        .total-cost .value {
+            font-size: 28px;
+            font-weight: 700;
+        }
+
+        .model-info {
+            background: #e7f3ff;
+            border: 1px solid #b3d9ff;
+            border-radius: 8px;
+            padding: 8px 10px;
+            margin-top: 8px;
+            font-size: 11px;
+            color: #004085;
+            line-height: 1.4;
+        }
+
+        .pricing-note {
+            background: #fff3cd;
+            border: 1px solid #ffc107;
+            border-radius: 8px;
+            padding: 8px 10px;
+            margin-top: 10px;
+            font-size: 11px;
+            color: #856404;
+            line-height: 1.4;
+            flex-shrink: 0;
+        }
+
+        .pricing-source {
+            font-size: 10px;
+            color: #999;
+            margin-top: auto;
+            padding-top: 10px;
+            flex-shrink: 0;
+        }
+
+        .selection-panel {
+            border: 2px solid #e8ebf0;
+            border-radius: 10px;
+            padding: 14px;
+            margin-bottom: 14px;
+            background: #fafbfc;
+        }
+
+        .selection-panel h3 {
+            font-size: 13px;
+            color: #374151;
+            margin-bottom: 10px;
+        }
+
+        .model-count-hint {
+            font-size: 11px;
+            color: #667eea;
+            margin-top: 3px;
+            font-weight: 600;
+        }
+
+        .model-satisfaction,
+        .result-satisfaction {
+            font-size: 11px;
+            color: #065f46;
+            background: #ecfdf5;
+            border: 1px solid #a7f3d0;
+            border-radius: 6px;
+            padding: 6px 8px;
+            margin-top: 6px;
+            line-height: 1.4;
+        }
+
+        .result-satisfaction {
+            margin-bottom: 10px;
+        }
+
+        .params-panel {
+            border: 2px solid #e8ebf0;
+            border-radius: 10px;
+            padding: 14px;
+            background: #fff;
+        }
+
+        .params-panel h3 {
+            font-size: 13px;
+            color: #374151;
+            margin-bottom: 10px;
+        }
+
+        .cost-chart-section {
+            margin-top: 20px;
+            padding-top: 18px;
+            border-top: 2px solid #e8ebf0;
+            flex-shrink: 0;
+        }
+
+        .cost-chart-section h3 {
+            font-size: 15px;
+            color: #333;
+            margin-bottom: 4px;
+        }
+
+        .cost-chart-subtitle {
+            font-size: 11px;
+            color: #666;
+            margin-bottom: 10px;
+        }
+
+        .cost-chart-legend {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 12px;
+            font-size: 11px;
+            color: #555;
+        }
+
+        .legend-dot {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 3px;
+            margin-right: 5px;
+            vertical-align: middle;
+        }
+
+        .legend-dot.selected {
+            background: linear-gradient(135deg, #f59e0b 0%, #ef4444 100%);
+        }
+
+        .legend-dot.other {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .cost-chart {
+            max-height: 480px;
+            overflow-y: auto;
+            overflow-x: hidden;
+            border: 1px solid #e8ebf0;
+            border-radius: 10px;
+            padding: 10px;
+            background: #fafbfc;
+        }
+
+        .chart-row {
+            display: grid;
+            grid-template-columns: minmax(140px, 220px) 1fr minmax(72px, 88px);
+            gap: 10px;
+            align-items: center;
+            padding: 5px 4px;
+            border-radius: 6px;
+        }
+
+        .chart-row.selected {
+            background: #fff7ed;
+            outline: 2px solid #f59e0b;
+        }
+
+        .chart-label {
+            font-size: 11px;
+            color: #374151;
+            line-height: 1.3;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .chart-row.selected .chart-label {
+            font-weight: 700;
+            color: #92400e;
+        }
+
+        .chart-bar-wrap {
+            height: 18px;
+            background: #e5e7eb;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .chart-bar {
+            height: 100%;
+            border-radius: 4px;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            min-width: 2px;
+            transition: width 0.25s ease;
+        }
+
+        .chart-row.selected .chart-bar {
+            background: linear-gradient(90deg, #f59e0b 0%, #ef4444 100%);
+        }
+
+        .chart-value {
+            font-size: 11px;
+            font-weight: 600;
+            color: #333;
+            text-align: right;
+        }
+
+        .chart-row.selected .chart-value {
+            color: #b45309;
+        }
+
+        .cost-chart-empty {
+            font-size: 12px;
+            color: #888;
+            padding: 20px;
+            text-align: center;
+        }
+
+        @media (max-width: 960px) {
+            body {
+                height: auto;
+                overflow: auto;
+            }
+
+            .container {
+                height: auto;
+                overflow: visible;
+            }
+
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .result-panel {
+                min-height: 280px;
+            }
+
+            .chart-row {
+                grid-template-columns: 1fr;
+                gap: 4px;
+            }
+
+            .chart-value {
+                text-align: left;
+            }
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="page-header">
+            <h1>🤖 AI LLM Cost Calculator</h1>
+            <p class="subtitle">Compare costs across 17+ AI providers for 1M tokens in coding tasks</p>
+        </div>
+
+        <div class="main-grid">
+            <form id="calculatorForm" class="calculator-panel">
+                <div class="selection-panel">
+                    <h3>Provider &amp; model</h3>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="vendor">Provider</label>
+                            <select id="vendor" required>
+                                <option value="">Loading providers…</option>
+                            </select>
+                            <div class="input-hint" id="vendorSatisfaction"></div>
+                        </div>
+                        <div class="form-group">
+                            <label for="model">Model (LLM)</label>
+                            <select id="model" required disabled>
+                                <option value="">Select a provider first</option>
+                            </select>
+                            <div class="model-count-hint" id="modelCountHint"></div>
+                            <div class="model-satisfaction hidden" id="modelSatisfaction"></div>
+                        </div>
+                    </div>
+                    <div id="modelInfo" class="model-info hidden"></div>
+                </div>
+
+                <div class="params-panel">
+                    <h3>Calculation parameters</h3>
+                    <div class="form-row">
+                        <div class="form-group" id="cacheHitRateGroup">
+                            <label for="cacheHitRate">Cache Hit Rate (%)</label>
+                            <input type="number" id="cacheHitRate" min="0" max="100" value="75">
+                        </div>
+                        <div class="form-group">
+                            <label for="inputOutputRatio">Input:Output Ratio</label>
+                            <input type="number" id="inputOutputRatio" min="1" value="80" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group hidden" id="cacheDurationGroup">
+                            <label for="cacheDuration">Claude Cache Duration</label>
+                            <select id="cacheDuration">
+                                <option value="5m">5 minutes</option>
+                                <option value="1h" selected>1 hour</option>
+                            </select>
+                        </div>
+                        <div class="form-group hidden" id="promptLengthGroup">
+                            <label for="promptLength">Gemini Prompt Length</label>
+                            <select id="promptLength">
+                                <option value="small" selected>Small (≤200k tokens)</option>
+                                <option value="large">Large (&gt;200k tokens)</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button type="submit">Recalculate</button>
+                </div>
+            </form>
+
+            <aside id="result" class="result-panel">
+                <h2> Cost Result</h2>
+
+                <div class="result-selection">
+                    <strong id="resultProvider">—</strong><br>
+                    <span id="resultModel">Select provider and model</span>
+                </div>
+                <div class="result-satisfaction hidden" id="resultSatisfaction"></div>
+
+                <div class="result-grid">
+                    <div class="result-item">
+                        <div class="result-label">Total Tokens</div>
+                        <div class="result-value">1,000,000</div>
+                    </div>
+                    <div class="result-item">
+                        <div class="result-label">Input Tokens</div>
+                        <div class="result-value" id="inputTokens">—</div>
+                    </div>
+                    <div class="result-item">
+                        <div class="result-label">Output Tokens</div>
+                        <div class="result-value" id="outputTokens">—</div>
+                    </div>
+                    <div class="result-item">
+                        <div class="result-label">Per 1M Tokens</div>
+                        <div class="result-value" id="totalCostSummary">—</div>
+                    </div>
+                </div>
+
+                <div class="total-cost">
+                    <div class="label">Total Cost for 1M Tokens</div>
+                    <div class="value" id="grandTotal">—</div>
+                </div>
+
+                <div id="pricingNote" class="pricing-note hidden"></div>
+                <div class="pricing-source" id="pricingSource"></div>
+            </aside>
+        </div>
+
+        <section class="cost-chart-section" aria-label="All LLM cost comparison">
+            <h3>All LLM costs — most to least expensive</h3>
+            <p class="cost-chart-subtitle">Cost for 1M tokens using current cache hit rate and input:output ratio. Selected model highlighted in orange.</p>
+            <div class="cost-chart-legend">
+                <span><span class="legend-dot selected"></span>Selected model</span>
+                <span><span class="legend-dot other"></span>Other models</span>
+            </div>
+            <div id="costChart" class="cost-chart">
+                <div class="cost-chart-empty">Loading pricing data…</div>
+            </div>
+        </section>
+    </div>
+
+    <script src="cost-engine.js?v=6"></script>
+    <script src="pricing-data.js?v=6"></script>
+    <script>
+        let pricingData = null;
+        const TOTAL_TOKENS = CostEngine.TOTAL_TOKENS;
+
+        function formatSatisfaction(modelData) {
+            return modelData?.satisfaction?.summary || '';
+        }
+
+        function setSatisfactionElement(elementId, modelData) {
+            const el = document.getElementById(elementId);
+            const summary = modelData ? formatSatisfaction(modelData) : '';
+            if (summary) {
+                el.textContent = `Satisfaction: ${summary}`;
+                el.classList.remove('hidden');
+            } else {
+                el.textContent = '';
+                el.classList.add('hidden');
+            }
+        }
+
+        function providerLabel(vendorKey, vendorData) {
+            return vendorData?.provider_name || vendorKey.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+        }
+
+        function isPricingModel(modelData) {
+            if (!modelData || typeof modelData !== 'object') {
+                return false;
+            }
+            return (
+                modelData.subscription !== undefined ||
+                modelData.base_input !== undefined ||
+                modelData.input_small !== undefined ||
+                modelData.input !== undefined
+            );
+        }
+
+        function getVendorModels(vendorKey) {
+            const models = pricingData?.vendors?.[vendorKey]?.models;
+            if (!models || typeof models !== 'object') {
+                return [];
+            }
+            return Object.entries(models).filter(([, modelData]) => isPricingModel(modelData));
+        }
+
+        function allModelNames() {
+            const names = new Set();
+            if (!pricingData?.vendors) {
+                return names;
+            }
+            for (const vendorKey of Object.keys(pricingData.vendors)) {
+                for (const [modelName] of getVendorModels(vendorKey)) {
+                    names.add(modelName.toLowerCase());
+                }
+            }
+            return names;
+        }
+
+        function getCalculationParams() {
+            return {
+                cacheHitRate: parseFloat(document.getElementById('cacheHitRate').value) / 100,
+                inputOutputRatio: parseInt(document.getElementById('inputOutputRatio').value, 10),
+                cacheDuration: document.getElementById('cacheDuration').value,
+                promptLength: document.getElementById('promptLength').value,
+            };
+        }
+
+        function calculateModelCost(vendorKey, modelName, modelData, params) {
+            if (!isPricingModel(modelData)) {
+                return null;
+            }
+            const kind = CostEngine.pricingKind(modelData);
+            const options = {
+                cacheDuration: kind === 'claude' ? params.cacheDuration : '1h',
+                promptLength: kind === 'gemini' ? params.promptLength : 'small',
+            };
+            const cacheHitRate = CostEngine.supportsCacheControls(modelData) ? params.cacheHitRate : 0;
+            if (Number.isNaN(params.cacheHitRate) || Number.isNaN(params.inputOutputRatio) || params.inputOutputRatio < 1) {
+                return null;
+            }
+            return CostEngine.calculateCost(modelData, params.inputOutputRatio, cacheHitRate, options);
+        }
+
+        function collectAllModelCosts() {
+            if (!pricingData?.vendors) {
+                return [];
+            }
+
+            const params = getCalculationParams();
+            const entries = [];
+
+            for (const [vendorKey, vendorData] of Object.entries(pricingData.vendors)) {
+                const models = vendorData.models || {};
+                const provider = providerLabel(vendorKey, vendorData);
+                for (const [modelName, modelData] of Object.entries(models)) {
+                    const result = calculateModelCost(vendorKey, modelName, modelData, params);
+                    if (!result) {
+                        continue;
+                    }
+                    entries.push({
+                        vendorKey,
+                        modelName,
+                        label: `${provider} · ${modelName}`,
+                        cost: result.totalCost,
+                    });
+                }
+            }
+
+            return entries.sort((a, b) => b.cost - a.cost);
+        }
+
+        function updateCostChart() {
+            const chartEl = document.getElementById('costChart');
+            const selectedVendor = document.getElementById('vendor').value;
+            const selectedModel = document.getElementById('model').value;
+            const entries = collectAllModelCosts();
+
+            if (entries.length === 0) {
+                chartEl.innerHTML = '<div class="cost-chart-empty">No pricing data available for chart.</div>';
+                return;
+            }
+
+            const maxCost = entries[0].cost || 1;
+            chartEl.innerHTML = '';
+
+            for (const entry of entries) {
+                const isSelected = entry.vendorKey === selectedVendor && entry.modelName === selectedModel;
+                const row = document.createElement('div');
+                row.className = 'chart-row' + (isSelected ? ' selected' : '');
+                row.dataset.vendor = entry.vendorKey;
+                row.dataset.model = entry.modelName;
+
+                const label = document.createElement('div');
+                label.className = 'chart-label';
+                label.textContent = entry.label;
+                label.title = entry.label;
+
+                const barWrap = document.createElement('div');
+                barWrap.className = 'chart-bar-wrap';
+                const bar = document.createElement('div');
+                bar.className = 'chart-bar';
+                bar.style.width = `${Math.max(2, (entry.cost / maxCost) * 100)}%`;
+                barWrap.appendChild(bar);
+
+                const value = document.createElement('div');
+                value.className = 'chart-value';
+                value.textContent = '$' + entry.cost.toFixed(4);
+
+                row.appendChild(label);
+                row.appendChild(barWrap);
+                row.appendChild(value);
+                chartEl.appendChild(row);
+            }
+
+            const selectedRow = chartEl.querySelector('.chart-row.selected');
+            if (selectedRow) {
+                selectedRow.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+            }
+        }
+
+        function applyPricingData(data, sourceLabel) {
+            pricingData = data;
+            const sourceEl = document.getElementById('pricingSource');
+            if (data.last_updated) {
+                sourceEl.textContent = `${sourceLabel} (updated ${new Date(data.last_updated).toLocaleString()})`;
+            } else {
+                sourceEl.textContent = sourceLabel;
+            }
+            populateVendors();
+            updateCostChart();
+        }
+
+        // Load pricing data from local store (JS bundle first, then JSON fetch)
+        async function loadPricing() {
+            if (window.PRICING_DATA && window.PRICING_DATA.vendors) {
+                applyPricingData(window.PRICING_DATA, 'Using local pricing store');
+                return;
+            }
+
+            try {
+                const response = await fetch('pricing.json');
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+                applyPricingData(await response.json(), 'Using local pricing store');
+            } catch (error) {
+                console.error('Failed to load pricing data:', error);
+                const onFileProtocol = window.location.protocol === 'file:';
+                const message = onFileProtocol
+                    ? 'Could not load pricing.json when opening this file directly.\n\nRun: python serve.py\nThen open: http://localhost:8000/index-all-vendors.html\n\nOr run: python update_pricing.py to regenerate pricing-data.js'
+                    : 'Failed to load pricing data. Run: python update_pricing.py';
+                alert(message);
+            }
+        }
+
+        // Provider dropdown: company names only (never LLM model names)
+        function populateVendors() {
+            const vendorSelect = document.getElementById('vendor');
+            const previousVendor = vendorSelect.value;
+            vendorSelect.innerHTML = '';
+
+            if (!pricingData?.vendors) {
+                vendorSelect.innerHTML = '<option value="">No providers available</option>';
+                populateModels();
+                return;
+            }
+
+            const modelNames = allModelNames();
+            const providers = Object.entries(pricingData.vendors)
+                .filter(([vendorKey, vendorData]) => getVendorModels(vendorKey).length > 0)
+                .map(([vendorKey, vendorData]) => ({
+                    key: vendorKey,
+                    label: providerLabel(vendorKey, vendorData),
+                }))
+                .filter(entry => !modelNames.has(entry.label.toLowerCase()))
+                .sort((a, b) => a.label.localeCompare(b.label));
+
+            if (providers.length === 0) {
+                vendorSelect.innerHTML = '<option value="">No providers available</option>';
+                populateModels();
+                return;
+            }
+
+            for (const provider of providers) {
+                const option = document.createElement('option');
+                option.value = provider.key;
+                option.textContent = provider.label;
+                vendorSelect.appendChild(option);
+            }
+
+            const availableKeys = new Set(providers.map(p => p.key));
+            if (previousVendor && availableKeys.has(previousVendor)) {
+                vendorSelect.value = previousVendor;
+            } else {
+                vendorSelect.selectedIndex = 0;
+            }
+
+            populateModels();
+        }
+
+        // Model dropdown: LLMs for the selected provider only
+        function populateModels() {
+            const vendor = document.getElementById('vendor').value;
+            const modelSelect = document.getElementById('model');
+            const modelInfo = document.getElementById('modelInfo');
+            const modelCountHint = document.getElementById('modelCountHint');
+            const vendorSatisfaction = document.getElementById('vendorSatisfaction');
+
+            modelSelect.innerHTML = '';
+            modelCountHint.textContent = '';
+            vendorSatisfaction.style.display = 'none';
+            setSatisfactionElement('modelSatisfaction', null);
+
+            if (!vendor) {
+                modelSelect.disabled = true;
+                modelSelect.innerHTML = '<option value="">Select a provider first</option>';
+                vendorSatisfaction.style.display = 'none';
+                modelInfo.classList.add('hidden');
+                updateCostChart();
+                return;
+            }
+
+            const vendorData = pricingData?.vendors?.[vendor];
+            const modelEntries = getVendorModels(vendor);
+
+            if (!vendorData || modelEntries.length === 0) {
+                modelSelect.disabled = true;
+                modelSelect.innerHTML = '<option value="">No models available</option>';
+                updateCostChart();
+                return;
+            }
+
+            const providerName = providerLabel(vendor, vendorData);
+
+            if (vendorData.note) {
+                modelInfo.textContent = vendorData.note;
+                modelInfo.classList.remove('hidden');
+            } else {
+                modelInfo.classList.add('hidden');
+            }
+
+            for (const [modelName, modelData] of modelEntries) {
+                const option = document.createElement('option');
+                option.value = modelName;
+
+                let displayName = modelName;
+                if (modelData.free_tier) {
+                    displayName += ' (free tier)';
+                }
+                if (modelData.note && modelData.note.includes('needs verification')) {
+                    displayName += ' ⚠️';
+                }
+
+                const satisfaction = formatSatisfaction(modelData);
+                if (satisfaction) {
+                    option.title = satisfaction;
+                }
+
+                option.textContent = displayName;
+                modelSelect.appendChild(option);
+            }
+
+            modelSelect.disabled = false;
+            modelSelect.selectedIndex = 0;
+            modelCountHint.textContent = `${modelEntries.length} LLM${modelEntries.length === 1 ? '' : 's'} available for ${providerName}`;
+
+            const selectedModelData = vendorData.models[modelSelect.value];
+            setSatisfactionElement('modelSatisfaction', selectedModelData);
+            updateVendorControls(selectedModelData);
+            runCalculation();
+        }
+
+        function runCalculation() {
+            const vendor = document.getElementById('vendor').value;
+            const model = document.getElementById('model').value;
+            const resultProvider = document.getElementById('resultProvider');
+            const resultModel = document.getElementById('resultModel');
+
+            if (!vendor || !model || !pricingData?.vendors?.[vendor]?.models?.[model]) {
+                resultProvider.textContent = '—';
+                resultModel.textContent = 'Select provider and model';
+                document.getElementById('inputTokens').textContent = '—';
+                document.getElementById('outputTokens').textContent = '—';
+                document.getElementById('totalCostSummary').textContent = '—';
+                document.getElementById('grandTotal').textContent = '—';
+                document.getElementById('pricingNote').classList.add('hidden');
+                setSatisfactionElement('resultSatisfaction', null);
+                updateCostChart();
+                return;
+            }
+
+            const vendorData = pricingData.vendors[vendor];
+            const pricing = vendorData.models[model];
+            const cacheHitRate = parseFloat(document.getElementById('cacheHitRate').value) / 100;
+            const inputOutputRatio = parseInt(document.getElementById('inputOutputRatio').value, 10);
+
+            if (Number.isNaN(cacheHitRate) || Number.isNaN(inputOutputRatio) || inputOutputRatio < 1) {
+                return;
+            }
+
+            const result = CostEngine.calculateCost(pricing, inputOutputRatio, cacheHitRate, {
+                cacheDuration: document.getElementById('cacheDuration').value,
+                promptLength: document.getElementById('promptLength').value,
+            });
+
+            if (!result) {
+                return;
+            }
+
+            resultProvider.textContent = providerLabel(vendor, vendorData);
+            resultModel.textContent = model;
+            setSatisfactionElement('resultSatisfaction', pricing);
+            setSatisfactionElement('modelSatisfaction', pricing);
+
+            document.getElementById('inputTokens').textContent = result.inputTokens.toLocaleString();
+            document.getElementById('outputTokens').textContent = result.outputTokens.toLocaleString();
+            const costText = '$' + result.totalCost.toFixed(4);
+            document.getElementById('totalCostSummary').textContent = costText;
+            document.getElementById('grandTotal').textContent = costText;
+
+            const noteEl = document.getElementById('pricingNote');
+            const note = buildPricingNote(pricing);
+            if (note) {
+                noteEl.textContent = note;
+                noteEl.classList.remove('hidden');
+            } else {
+                noteEl.classList.add('hidden');
+            }
+
+            updateCostChart();
+        }
+
+        document.getElementById('model').addEventListener('change', function() {
+            const vendor = document.getElementById('vendor').value;
+            const model = this.value;
+            const pricing = pricingData?.vendors?.[vendor]?.models?.[model];
+            if (pricing) {
+                updateVendorControls(pricing);
+                setSatisfactionElement('modelSatisfaction', pricing);
+            }
+            runCalculation();
+        });
+
+        function updateVendorControls(pricing) {
+            const cacheGroup = document.getElementById('cacheDurationGroup');
+            const promptGroup = document.getElementById('promptLengthGroup');
+            const cacheHitGroup = document.getElementById('cacheHitRateGroup');
+            const kind = CostEngine.pricingKind(pricing);
+
+            cacheGroup.classList.toggle('hidden', kind !== 'claude');
+            promptGroup.classList.toggle('hidden', kind !== 'gemini');
+            cacheHitGroup.classList.toggle('hidden', !CostEngine.supportsCacheControls(pricing));
+        }
+
+        function buildPricingNote(pricing) {
+            const notes = [];
+            if (pricing.free_tier) {
+                notes.push('Free tier available for this model');
+            }
+            if (pricing.note) {
+                notes.push(pricing.note);
+            }
+            if (pricing.subscription !== undefined) {
+                notes.push(`Subscription: $${pricing.subscription}/${pricing.unit || 'per user/month'}`);
+            }
+            return notes.join(' | ');
+        }
+
+        // Event listeners — auto-rec as inputs change
+        document.getElementById('vendor').addEventListener('change', populateModels);
+
+        ['cacheHitRate', 'inputOutputRatio', 'cacheDuration', 'promptLength'].forEach(id => {
+            document.getElementById(id).addEventListener('input', runCalculation);
+            document.getElementById(id).addEventListener('change', runCalculation);
+        });
+
+        document.getElementById('calculatorForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            runCalculation();
+        });
+
+        // Initialize
+        loadPricing();
+    </script>
+</body>
+</html>

@@ -55,6 +55,25 @@ python3 cost_calculator.py --plot gemini "Gemini 3.1 Pro" large 1.25
 
 ---
 
+## 🔄 Updating Pricing Data
+
+The calculators now support **automatic pricing updates** from vendor websites!
+
+### Quick Update
+```bash
+# Install dependencies (one-time)
+pip install -r requirements.txt
+
+# Update all vendor pricing
+python update_pricing.py --verbose
+```
+
+The pricing data is stored in `pricing.json` and automatically loaded by the web calculators. For detailed instructions, see [PRICING_UPDATE_GUIDE.md](PRICING_UPDATE_GUIDE.md).
+
+**Note**: The fetchers are currently placeholders and need to be customized based on each vendor's actual website structure. Until then, the system uses the baseline pricing data.
+
+---
+
 ## Features
 
 - 🌐 **Multi-Vendor Web Calculator**: Compare costs across Claude, OpenAI, and Gemini in one interface
